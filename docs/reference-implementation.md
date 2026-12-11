@@ -57,12 +57,12 @@ The Domain Algebra uses TypeSpec (`@typespec/compiler`) restricted to a **strict
 | RFC 0001 Construct | TypeSpec Representation |
 |---|---|
 | **Bounded Context** | `namespace` + cross-file `import` |
-| **Atom** (opaque leaf) | Bare opaque scalar: `scalar AccountId;` (no `extends string`) |
-| **Product** | `model` whose fields reference only Atoms, Products, Sums, or Collections |
+| **Atom** (opaque leaf) | Bare opaque scalar: `scalar LoanId;` (no `extends string`) |
+| **Product** | `model` whose fields reference only Atoms, Products, Sums, Collections, or Sets |
 | **Sum** (`closed` / `open`) | `@closed union` / `@open union` over domain types (zero string-literal discriminators) |
-| **Collection** | Intrinsically non-empty multiset (`minItems: 1` on wire projection; duplicates permitted), encapsulated either as a dedicated named type (`model OrderLines is Collection<OrderLine>;`) or as an encapsulated member of a named composite `model` (`model WorkOrder { jobs: Collection<Job>; schedule: Schedule; }`); only the named container appears in `op` and `union` signatures |
-| **Set** | Intrinsically non-empty distinct container (`minItems: 1`, `uniqueItems: true` on wire projection; distinct in type from `Collection<T>` so transforms such as `Collection<T> -> Set<T>` are type-checked), encapsulated either as a dedicated named type (`model CoverageLimits is Set<CoverageLimit>;`) or as an encapsulated member of a named composite `model`; only the named container appears in `op` and `union` signatures (ordering remains an `op`, not a container type) |
-| **Operation** | Pure signature: `op evaluate(details: AccountDetails, asOf: EvaluationDate): Account;` |
+| **Collection** | Intrinsically non-empty multiset (`minItems: 1` on wire projection; duplicates permitted), encapsulated either as a dedicated named type (`model ReadingNotes is Collection<Note>;`) or as an encapsulated member of a named composite `model` (`model WorkOrder { jobs: Collection<Job>; schedule: Schedule; }`); only the named container appears in `op` and `union` signatures |
+| **Set** | Intrinsically non-empty distinct container (`minItems: 1`, `uniqueItems: true` on wire projection; distinct in type from `Collection<T>` so transforms such as `Collection<T> -> Set<T>` are type-checked), encapsulated either as a dedicated named type (`model BorrowedBooks is Set<BookId>;`) or as an encapsulated member of a named composite `model`; only the named container appears in `op` and `union` signatures (ordering remains an `op`, not a container type) |
+| **Operation** | Pure signature: `op assessStanding(loan: Loan, onDate: CalendarDate): LoanStanding;` |
 
 **Compile-Time Domain Algebra Enforcement**: A TypeSpec linter rule (`defineLinter`) inspects every `model`, `union`, `scalar`, and `op` inside domain namespaces and emits a Diagnostic error whenever:
 - A built-in primitive (`string`, `int32`, `boolean`, `utcDateTime`, raw `T[]`, or literal type) appears.
@@ -82,9 +82,9 @@ A separate concrete file imports the pure Domain Algebra without modifying it an
 import "./domain.tsp";
 using Uql;
 
-@@wire(Billing.AccountId, "uuid");
-@@wire(Billing.LimitDate, "iso-date");
-@@wire(Billing.DistanceAmount, "int32>=1");
+@@wire(Library.LoanId, "uuid");
+@@wire(Library.DueDate, "iso-date");
+@@wire(Library.FineAmount, "decimal>=0");
 ```
 
 From this concrete binding layer, emitters project downstream targets while keeping the Domain Algebra untouched:

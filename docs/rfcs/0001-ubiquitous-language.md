@@ -127,15 +127,14 @@ A root context Governance defines User (an open Enumeration) and Developer as mu
 
 ### 2. Primitive-Free Domain Algebra and External Representation Binding
 
-A Billing context defines its Domain Algebra with zero primitives:
+A Library context defines its Domain Algebra with zero primitives:
 
-- **Atoms**: AccountId, OwnerId, LimitDate, EvaluationDate, DistanceAmount, UsageHours.
-- **Closed Sum**: CoverageLimit as the disjoint union of DateLimit (containing LimitDate), DistanceLimit (containing DistanceAmount), and UsageLimit (containing UsageHours).
-- **Set**: CoverageLimits as a named Set over CoverageLimit (intrinsically non-empty, elements distinct).
-- **Products and Closed Sum**: AccountDetails (composed of AccountId, OwnerId, and CoverageLimits), ActiveAccount, TerminatedAccount, and Account (closed union of ActiveAccount and TerminatedAccount).
-- **Operations**: evaluateLimit mapping (AccountDetails, EvaluationDate) to the named closed Sum LimitEvaluation (ReachedLimit or WithinLimits); evaluate mapping (AccountDetails, EvaluationDate) to Account.
+- **Atoms**: LoanId, MemberId, BookId, DueDate, CalendarDate, FineAmount.
+- **Set**: BorrowedBooks as a named Set over BookId (intrinsically non-empty, elements distinct).
+- **Products and Closed Sum**: Loan (composed of LoanId, MemberId, DueDate, and BorrowedBooks), CurrentLoan (within the due date), OverdueLoan (past the due date, carrying FineAmount), and LoanStanding (closed union of CurrentLoan and OverdueLoan).
+- **Operation**: assessStanding mapping (Loan, CalendarDate) to the named closed Sum LoanStanding (CurrentLoan or OverdueLoan).
 
-A separate Representation Binding imports Billing, binds each Atom to a concrete encoding (such as a UUID string, calendar date, or positive integer), and projects synchronous request-response contracts, asynchronous event contracts, and encapsulated domain code from the single Domain Algebra.
+A separate Representation Binding imports Library, binds each Atom to a concrete encoding (such as a UUID string, calendar date, or decimal amount), and projects synchronous request-response contracts, asynchronous event contracts, and encapsulated domain code from the single Domain Algebra.
 
 ### 3. Transitive Graph Invariants and Cross-Layer Realization
 
