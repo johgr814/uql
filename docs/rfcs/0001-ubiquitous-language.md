@@ -52,7 +52,7 @@ Every concept in this specification carries one definition, explicit surface for
 | **Atom** | Atom, Atoms | Opaque leaf | An indivisible, encapsulated domain type with no exposed primitive representation inside the Domain Algebra. |
 | **Product** | Product, Products | Composite type | An encapsulated composite domain type whose members are typed exclusively as other Domain Algebra types, projected outward only at boundaries. |
 | **Sum** | Sum, Sums | closed or open union | A disjoint union composed exclusively of other Domain Algebra types; a closed Sum permits exhaustive case elimination. |
-| **Collection** | Collection, Collections | Encapsulated container | An encapsulated set of a single member Domain Algebra type, bound either to a dedicated named Collection type Y or encapsulated as a member of a named composite Product; unencapsulated collections never appear in Operations or Sums. |
+| **Collection** | Collection, Collections | Non-empty encapsulated container | An encapsulated, intrinsically non-empty container (at least one element) of a single member Domain Algebra type, bound either to a dedicated named Collection type Y or encapsulated as a member of a named composite Product; unencapsulated collections never appear in Operations or Sums. |
 | **Operation** | Operation, Operations | Pure signature | A typed domain morphism taking zero or more Domain Algebra types and returning a Domain Algebra type. |
 | **Representation Binding** | Representation Binding, Representation Bindings | External to Domain Algebra | A boundary specification that imports a Domain Algebra without modifying it, binds primitive encodings strictly to Atoms, and projects concrete transports or storage formats. |
 | **Relation** | Relation, Relations | Typed domain & range | A directed association linking a source Concept to a target Concept with declared cardinality. |
@@ -109,7 +109,7 @@ UQL separates three orthogonal layers:
 2. **Explicit Aliased Imports**: A Bounded Context imports external scopes via declared aliases rather than copying definitions. Unaliased clashes across imported scopes emit an ambiguity Diagnostic rather than silently shadowing.
 3. **Metamodel vs. Domain Vocabulary Separation**: Reusable structural schemas reference abstract Concept slots, while each Bounded Context supplies domain-specific Enumeration members as context data.
 4. **Strict Primitive Exclusion**: Inside a Domain Algebra, referencing a raw primitive (string, integer, boolean, naked array, or literal discriminator) emits a Diagnostic error. Encodings enter strictly through a downstream Representation Binding that imports the Domain Algebra.
-5. **Named Wrapping and Zero Anonymous Unions**: Every closed Sum — including presence or absence outcomes — is bound to a named domain type Y; any unnamed union or generic optionality emits a Diagnostic error. Every collection over a member type T is encapsulated inside a named container Y — either as a dedicated named Collection type or as an encapsulated member of a named composite Product holding the collection alongside sibling domain properties — and only Y appears in Operations and Sums. Unbounded open sequences (such as streams) belong strictly to Representation Bindings and emit a Diagnostic error inside a Domain Algebra unless the Bounded Context models stream management itself, in which case the stream is likewise encapsulated inside a named container.
+5. **Named Wrapping, Non-Empty Collections, and Zero Anonymous Unions**: Every closed Sum — including presence or absence outcomes — is bound to a named domain type Y; any unnamed union or generic optionality emits a Diagnostic error. Every Collection over a member type T is intrinsically non-empty (an empty state is never represented by an empty Collection and instead appears as an explicit named variant in a closed Sum) and is encapsulated inside a named container Y — either as a dedicated named Collection type or as an encapsulated member of a named composite Product holding the Collection alongside sibling domain properties — with only Y appearing in Operations and Sums. Unbounded open sequences (such as streams) belong strictly to Representation Bindings and emit a Diagnostic error inside a Domain Algebra unless the Bounded Context models stream management itself, in which case the stream is likewise encapsulated inside a named container.
 6. **Surface-Form Normalization**: Each Concept declares its canonical identifier, accepted surface forms (covering inflections and plurals without delimiter-suffix workarounds), and an explicit case-sensitivity flag so uppercase markers or acronyms do not collide with ordinary words.
 7. **Closed-World Validation vs. Bounded Consistency**: Evaluating Statements against a concrete Model operates under closed-world semantics over finite graphs; checking whether a set of Statements contradicts itself operates under bounded relational satisfiability.
 
@@ -130,7 +130,7 @@ A Billing context defines its Domain Algebra with zero primitives:
 
 - **Atoms**: AccountId, OwnerId, LimitDate, EvaluationDate, DistanceAmount, UsageHours.
 - **Closed Sum**: CoverageLimit as the disjoint union of DateLimit (containing LimitDate), DistanceLimit (containing DistanceAmount), and UsageLimit (containing UsageHours).
-- **Collection**: CoverageLimits over CoverageLimit, constrained as non-empty and unique per variant.
+- **Collection**: CoverageLimits over CoverageLimit (intrinsically non-empty).
 - **Products and Closed Sum**: AccountDetails (composed of AccountId, OwnerId, and CoverageLimits), ActiveAccount, TerminatedAccount, and Account (closed union of ActiveAccount and TerminatedAccount).
 - **Operations**: evaluateLimit mapping (AccountDetails, EvaluationDate) to the named closed Sum LimitEvaluation (ReachedLimit or WithinLimits); evaluate mapping (AccountDetails, EvaluationDate) to Account.
 
@@ -176,7 +176,7 @@ Implementations declare conformance incrementally across four levels:
 1. **Canonical Statement Representation**: What minimal abstract syntax for Statements balances deterministic projection to readable Prose with compilation to Level 3 graph and consistency verifiers?
 2. **Definition Acyclicity Policy**: Which cycles inside Vocabulary definitions are fatal Diagnostic errors versus permissible mutual clarifications?
 3. **Cross-Context Mapping Semantics**: Beyond aliased imports, what minimal primitives are required to express explicit concept equivalence or translation across independent Bounded Contexts?
-4. **Algebraic Invariant Scope**: Which structural invariants on Collections and Products (non-empty, unique-by-variant, ordering) belong in the core Domain Algebra versus general Statements?
+4. **Collection Uniqueness Semantics**: Ordering belongs to Operations rather than Collection structure; does uniqueness (such as distinct elements or one element per Sum variant) belong as a Statement or Operation rather than a distinct algebraic form?
 
 ---
 
