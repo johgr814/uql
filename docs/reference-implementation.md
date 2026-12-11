@@ -60,15 +60,16 @@ The Domain Algebra uses TypeSpec (`@typespec/compiler`) restricted to a **strict
 | **Atom** (opaque leaf) | Bare opaque scalar: `scalar AccountId;` (no `extends string`) |
 | **Product** | `model` whose fields reference only Atoms, Products, Sums, or Collections |
 | **Sum** (`closed` / `open`) | `@closed union` / `@open union` over domain types (zero string-literal discriminators) |
-| **Collection** | Named wrapper `model CoverageLimits is Collection<CoverageLimit>;` (with optional `@nonEmpty`, `@uniqueByVariant`); only `CoverageLimits` is referenced forward |
+| **Collection** | Encapsulated either as a dedicated named type (`model CoverageLimits is Collection<CoverageLimit>;`) or as an encapsulated member of a named composite `model` (`model WorkOrder { jobs: Collection<Job>; schedule: Schedule; }`); only the named container (`CoverageLimits` or `WorkOrder`) appears in `op` and `union` signatures |
 | **Operation** | Pure signature: `op evaluate(details: AccountDetails, asOf: EvaluationDate): Account;` |
 
 **Compile-Time Domain Algebra Enforcement**: A TypeSpec linter rule (`defineLinter`) inspects every `model`, `union`, `scalar`, and `op` inside domain namespaces and emits a Diagnostic error whenever:
 - A built-in primitive (`string`, `int32`, `boolean`, `utcDateTime`, raw `T[]`, or literal type) appears.
-- An unnamed `Collection<T>`, unnamed `union`, or anonymous optionality (`T | null`, `T?`, `Optional<T>`) appears in any `model` property, `union` variant, or `op` signature — every collection and every alternative outcome (including found vs. absent) is bound to a named domain type `Y`.
-- An unbounded open sequence (`Stream<T>`) appears inside a Domain Algebra whose Bounded Context does not explicitly declare a stream-management domain; streaming, pagination, and batching belong strictly in Representation Bindings.
+- An unnamed `union` or anonymous optionality (`T | null`, `T?`, `Optional<T>`) appears anywhere — every alternative outcome (including found vs. absent) is bound to a named domain type `Y`.
+- An unencapsulated `Collection<T>` appears directly in an `op` parameter/return, a `union` variant, or nested inside another `Collection<...>` — `Collection<T>` is permitted strictly when wrapped as a dedicated named `model Y is Collection<T>;` or encapsulated as a member of a named composite `model` (such as `WorkOrder` holding `jobs: Collection<Job>` alongside sibling domain members), with only the named container referenced forward.
+- An unbounded open sequence (`Stream<T>`) appears inside a Domain Algebra whose Bounded Context does not explicitly declare a stream-management domain (and even within stream-management domains, `Stream<T>` stays encapsulated inside a named container); otherwise streaming, pagination, and batching belong strictly in Representation Bindings.
 
-This gives instant IDE diagnostics and enforces primitive-free encapsulation, named wrapping, and transport isolation by construction.
+This gives instant IDE diagnostics and enforces primitive-free encapsulation, named container wrapping, and transport isolation by construction.
 
 ---
 
