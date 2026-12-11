@@ -44,7 +44,8 @@ Every concept in this specification carries one definition, explicit surface for
 
 | Concept | Surface Forms | Taxonomic / Lexical Properties | Definition |
 |---|---|---|---|
-| **Bounded Context** | Bounded Context, Bounded Contexts | — | A URI-addressed scope owning a Vocabulary, a Domain Algebra, zero or more Models, Lifecycles, and Statements, together with explicit aliased imports of other scopes. |
+| **Bounded Context** | Bounded Context, Bounded Contexts | — | A URI-addressed scope owning a Vocabulary, a Domain Algebra, zero or more Models, Lifecycles, Statements, and an ordered sequence of References. |
+| **Reference** | Reference, References | Ordered scope binding | A binding from a label to a target URI and optional verbatim Prose quote, declaring a cited external source, an imported Vocabulary, or an explicit Concept override or alias; declaration order determines lookup precedence. |
 | **Vocabulary** | Vocabulary, Vocabularies | — | The set of Concept definitions and typed Relation declarations valid inside a Bounded Context. |
 | **Concept** | Concept, Concepts | — | A named domain category carrying one definition, surface forms, optional case-sensitivity flag, and optional subtype, disjointness, or enumeration constraints. |
 | **Enumeration** | Enumeration, Enumerations | closed or open | A set of named member categories belonging to a Concept; a closed enumeration forbids unlisted members, whereas an open enumeration permits extension. |
@@ -63,7 +64,7 @@ Every concept in this specification carries one definition, explicit surface for
 | **Lifecycle** | Lifecycle, Lifecycles | Finite state machine | The declared states, terminal states, and permitted (from, event, to) transitions of a subject Concept. |
 | **Statement** | Statement, Statements | Falsifiable invariant | A declarative present-tense constraint quantified over the Concepts, Relations, or Lifecycles in scope. |
 | **Prose** | Prose | — | Human-readable explanatory text grounded in a Vocabulary and checked for lexical and editorial hygiene without serving as an executable logic syntax. |
-| **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A deterministic defect in a UQL artifact itself, such as an invalid structure, leaked raw primitive, unresolved import alias, unaliased term clash, duplicate surface form, or circular definition. |
+| **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A deterministic defect in a UQL artifact itself, such as an invalid structure, leaked raw primitive, unresolved Reference, duplicate Reference label, duplicate surface form, or circular definition. |
 | **Violation** | Violation, Violations | Disjoint from Diagnostic | A concrete counterexample demonstrating that a Model, Lifecycle trace, or bound target artifact falsifies a Statement in scope. |
 
 ---
@@ -84,7 +85,7 @@ UQL separates three orthogonal layers:
                                   v
 +-----------------------------------------------------------------------+
 |  2. Abstract Conceptual Model (This Specification)                    |
-|     - Bounded Contexts & explicitly aliased URI imports               |
+|     - Bounded Contexts & ordered References (imports, overrides, cites) |
 |     - Vocabularies: Concepts, Forms, Open/Closed Enumerations,        |
 |       Subtyping, Disjointness, Typed Relations                        |
 |     - Domain Algebra: Atoms, Products, Sums, Collections, Sets,       |
@@ -107,7 +108,7 @@ UQL separates three orthogonal layers:
 ### Scoping, Encapsulation, and Composition Semantics
 
 1. **URI Identity**: Every Bounded Context has a globally unique URI; every local Concept, Domain Algebra type, and Entity resolves unambiguously relative to its owning URI.
-2. **Explicit Aliased Imports**: A Bounded Context imports external scopes via declared aliases rather than copying definitions. Unaliased clashes across imported scopes emit an ambiguity Diagnostic rather than silently shadowing.
+2. **Ordered References as Scope Imports**: Borrowing from academic reference lists and programming-language import blocks, external citations, verbatim quotes, Vocabulary imports, and Concept overrides live in an ordered References block rather than inline inside body Prose. Lookup resolves in top-to-bottom Reference order: an explicit Concept or alias Reference placed above a broader Vocabulary import overrides that term locally without inline delimiters, URLs, or quotes in body text. Duplicate labels within a References block or conflicting surface forms within the same Vocabulary scope emit an ambiguity Diagnostic.
 3. **Metamodel vs. Domain Vocabulary Separation**: Reusable structural schemas reference abstract Concept slots, while each Bounded Context supplies domain-specific Enumeration members as context data.
 4. **Strict Primitive Exclusion**: Inside a Domain Algebra, referencing a raw primitive (string, integer, boolean, naked array, or literal discriminator) emits a Diagnostic error. Encodings enter strictly through a downstream Representation Binding that imports the Domain Algebra.
 5. **Named Wrapping, Non-Empty Containers, and Zero Anonymous Unions**: Every closed Sum — including presence or absence outcomes — is bound to a named domain type Y; any unnamed union or generic optionality emits a Diagnostic error. Every Collection (duplicates permitted) and Set (elements distinct, distinct in type from Collection) over a member type T is intrinsically non-empty (an empty state is never represented by an empty container and instead appears as an explicit named variant in a closed Sum) and is encapsulated inside a named container Y — either as a dedicated named type or as an encapsulated member of a named composite Product holding the container alongside sibling domain properties — with only Y appearing in Operations and Sums. Unbounded open sequences (such as streams) belong strictly to Representation Bindings and emit a Diagnostic error inside a Domain Algebra unless the Bounded Context models stream management itself, in which case the stream is likewise encapsulated inside a named container.
@@ -118,11 +119,13 @@ UQL separates three orthogonal layers:
 
 ## Illustrative Examples (Domain-Independent)
 
-### 1. Bounded Context Composition and Disjointness
+### 1. Ordered References, Bracket-Free Disambiguation, and Disjointness
 
-A root context Governance defines User (an open Enumeration) and Developer as mutually disjoint Concepts. A downstream context Review imports Governance under alias gov and defines Reviewer as a subtype of gov:Developer.
+A root context Governance defines User (an open Enumeration) and Developer as mutually disjoint Concepts. A downstream context Review lists Governance in its ordered References and defines Reviewer as a subtype of Developer.
 
-- An Entity typed as both Reviewer and gov:User triggers a disjointness Violation via subtype propagation across the import boundary.
+- Placing an explicit Concept Reference above a broader Vocabulary Reference binds that term locally, and adding an alias Reference disambiguates two colliding Concepts while keeping body Prose free of inline URLs, verbatim quotes, or delimiter brackets.
+- External authorities are cited by label in body Prose, with each source URI and optional verbatim quote isolated inside the References block.
+- An Entity typed as both Reviewer and User triggers a disjointness Violation via subtype propagation across the imported Reference.
 - Prose inside Review references inflected forms declared in Governance without copying definitions or attaching suffixes outside delimiters.
 
 ### 2. Primitive-Free Domain Algebra and External Representation Binding
@@ -156,8 +159,8 @@ A context defines a Lifecycle with declared states, terminal states, permitted (
 
 Implementations declare conformance incrementally across four levels:
 
-1. **Level 1 — Prose & Lexical Hygiene**: Verifies Prose fields against the active Vocabulary (surface forms, case-sensitive markers, forbidden synonyms, editorial clarity) while skipping literal code spans and headings.
-2. **Level 2 — Structural, Algebraic, Taxonomic & Referential Integrity**: Validates Bounded Context structure, enforces primitive-free Domain Algebra rules (rejecting raw primitives and unnamed collection types inside domain scopes), resolves aliased imports, checks open and closed Enumeration membership, enforces subtype and disjointness axioms, verifies cross-layer Realization links, and detects duplicate surface forms or circular definitions (Diagnostic).
+1. **Level 1 — Prose & Lexical Hygiene**: Verifies Prose fields against the active ordered References and Vocabulary (surface forms, case-sensitive markers, forbidden synonyms, inline-URL and verbatim-quote separation, editorial clarity) while skipping literal code spans and headings.
+2. **Level 2 — Structural, Algebraic, Taxonomic & Referential Integrity**: Validates Bounded Context structure, enforces primitive-free Domain Algebra rules (rejecting raw primitives and unnamed collection types inside domain scopes), resolves ordered References and precedence overrides, checks open and closed Enumeration membership, enforces subtype and disjointness axioms, verifies cross-layer Realization links, and detects duplicate Reference labels, duplicate surface forms, or circular definitions (Diagnostic).
 3. **Level 3 — Transitive Graph, Lifecycle & Consistency Verification**: Evaluates recursive and transitive Relation invariants with concrete witness paths, verifies Lifecycle traces against permitted transitions and terminal states, and optionally checks Statement sets for design-time contradiction or unreachable lifecycle states.
 4. **Level 4 — Representation Binding & Transport Grounding**: Imports a Domain Algebra into concrete Representation Bindings to project or verify external interface contracts, encapsulated domain code skeletons, and technology-specific static analysis targets.
 
@@ -175,7 +178,7 @@ Implementations declare conformance incrementally across four levels:
 
 1. **Canonical Statement Representation**: What minimal abstract syntax for Statements balances deterministic projection to readable Prose with compilation to Level 3 graph and consistency verifiers?
 2. **Definition Acyclicity Policy**: Which cycles inside Vocabulary definitions are fatal Diagnostic errors versus permissible mutual clarifications?
-3. **Cross-Context Mapping Semantics**: Beyond aliased imports, what minimal primitives are required to express explicit concept equivalence or translation across independent Bounded Contexts?
+3. **Cross-Context Mapping Semantics**: Beyond ordered References and local alias overrides, what minimal primitives are required to express explicit concept equivalence or translation across independent Bounded Contexts?
 4. **Key and Variant Uniqueness**: Whole-element uniqueness is captured by Set (distinct from Collection), while ordering belongs to Operations; how is key-based or per-variant uniqueness (such as at most one element per Sum variant) expressed cleanly via Set equality or Statements?
 
 ---

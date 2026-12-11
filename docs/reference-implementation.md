@@ -25,7 +25,9 @@ This document binds the abstract layers and Conformance Levels of [RFC 0001](./r
 |    via @@ augment decorators to bind Atom encodings & project         |
 |    OpenAPI 3.1, JSON Schema 2020-12, and encapsulated code skeletons  |
 |  - Governance / Architecture Models: YAML/JSON + JSON Schema 2020-12  |
-|  - Level 1 Prose Linting: Vale (styles generated from Vocabulary)     |
+|  - Prose References: CommonMark link reference definitions in         |
+|    ## References (ordered import precedence, overrides, & quotes)     |
+|  - Level 1 Prose Linting: Vale (styles generated from ordered scope)  |
 +-----------------------------------------------------------------------+
                                   |
                                   v
@@ -104,14 +106,42 @@ From this concrete binding layer, emitters project downstream targets while keep
 
 ---
 
-### 4. Level 1: Prose & Lexical Linting — Vale
+### 4. Level 1: Ordered Prose References & Linting — CommonMark + Vale
+
+#### Academic-Style Ordered References (CommonMark Section 4.7)
+
+Prose documents keep inline URLs, verbatim quotes, and inline context brackets out of the body by placing all citations, Vocabulary imports, and Concept overrides in a trailing `## References` section using standard CommonMark link reference definitions (`[Label]: <URI> "Optional verbatim quote"`):
+
+```markdown
+# Double-entry balance
+
+Every Ledger entry balances its Debit and Credit, as established in Summa de Arithmetica.
+
+- Every Transfer records a Debit Account and a Credit Account.
+
+## References
+
+[Summa de Arithmetica]: https://example.org/pacioli-1494 "Luca Pacioli: A person should not go to sleep at night until the debits equal the credits."
+[Account]: https://example.org/accounting/concepts#Account
+[Interbank account]: https://example.org/settlement/concepts#Account
+[Glossary]: https://example.org/accounting/glossary.yaml
+```
+
+Order inside `## References` is semantically meaningful, matching import blocks in programming languages:
+
+- **Precedence**: Entries resolve top-to-bottom. Placing `[Account]: <uri>` above `[Glossary]: <uri>` binds `Account` to that specific Concept without bracket markup in body sentences.
+- **Bracket-Free Aliasing**: Adding `[Interbank account]: <uri>` disambiguates a second context's Concept cleanly in plain prose.
+- **Quotes & Citations**: Verbatim quotes live strictly in the optional title string (`"..."`) of a Reference, allowing humans and agents to inspect source passages on demand without cluttering declarative prose.
+- **Ambiguity Diagnostics**: Duplicate Reference labels in `## References` or conflicting surface forms within the same Vocabulary emit a Diagnostic error.
+
+#### Prose Linting — Vale
 
 - **Tool**: [Vale](https://vale.sh/) (single-binary prose linter with CI exit codes and IDE/LSP support).
-- **Generated Rules**: A build step compiles each Bounded Context's active Vocabulary (local and imported Concepts, plus doc comments extracted from TypeSpec Domain Algebras) into Vale style files (`UQL.*`):
+- **Generated Rules**: A build step reads each document's ordered `## References` (plus doc comments extracted from TypeSpec Domain Algebras) to build the active Vocabulary in precedence order and compiles Vale style files (`UQL.*`):
   - **Surface-form terminology**: Matches declared forms (singular, plural, multi-word phrases) and flags forbidden synonyms or delimiter-suffix workarounds.
   - **Case-sensitive split**: All-caps markers and acronyms (`caseSensitive: true`) compile to `ignorecase: false` rules so ordinary lowercase words do not trigger false positives.
   - **Heading & code-span hygiene**: Terminology rules set `scope: ~heading` to eliminate heading false positives; Vale natively ignores inline code and fenced code blocks.
-  - **Editorial & level-specific rules**: Built-in `existence` rules enforce hedging bans and declarative present-tense discipline per document level.
+  - **Editorial & level-specific rules**: Built-in `existence` rules enforce hedging bans, inline-URL bans outside `## References`, and declarative present-tense discipline per document level.
 - **YAML Prose Adapter**: Prose stored inside YAML fields (`body`, `specification`, `smells`, etc.) projects deterministically to Markdown for Vale linting (~24 ms for ~370 entries in [Research 0003](./research/0003-prose-linting-vale-vs-remark.md)).
 - **Reference prototype**: [run-vale.mjs](../spikes/0002-prose-linters/run-vale.mjs).
 
