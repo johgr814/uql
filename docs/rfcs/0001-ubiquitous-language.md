@@ -9,30 +9,32 @@
 
 ## Summary
 
-Ubiquitous Language (UQL) is a modeling and language specification that unifies context-scoped vocabularies, typed structural models, finite state lifecycles, and falsifiable declarative statements under one verifiable semantic foundation. Concrete interchange formats, prose linters, constraint evaluators, and code-generation bindings live outside this specification in the [Reference Implementation](../reference-implementation.md).
+Ubiquitous Language (UQL) is a modeling and language specification that unifies context-scoped vocabularies, a primitive-free Domain Algebra, typed structural models, finite state lifecycles, and falsifiable declarative statements under one verifiable semantic foundation. Concrete authoring syntaxes, interchange formats, prose linters, constraint evaluators, and transport projections live outside this specification in the [Reference Implementation](../reference-implementation.md).
 
 ---
 
 ## Motivation
 
-Communication fails whenever humans and AI agents exchange natural language without shared, bounded meaning. Across governance documents, architecture descriptions, domain specifications, and interface contracts, three structural failures recur:
+Communication fails whenever humans and AI agents exchange natural language without shared, bounded meaning. Across governance documents, architecture descriptions, domain specifications, and interface contracts, four structural failures recur:
 
 1. **Unbounded terminology**: Identical words carry conflicting assumptions across boundaries, definitions duplicate across repositories, and natural inflections break naive exact-string matching.
 2. **Conflated metamodels and domain vocabularies**: Rigid schemas hardcode organization-specific taxonomies instead of treating domain vocabularies as composable context data.
-3. **Disconnected models and rules**: Structural entities, directional relations, lifecycles, and cross-context references remain opaque strings detached from the invariants that govern them, leaving contradictions and violations undetectable by static verification.
+3. **Primitive obsession and wire leakage**: Domain models bind directly to raw wire primitives (strings, integers, booleans, serialization discriminators, transport routes), coupling domain meaning to transport and code-generation quirks and duplicating concepts across synchronous and asynchronous contracts.
+4. **Disconnected models and rules**: Structural entities, directional relations, lifecycles, and cross-context references remain opaque strings detached from the invariants that govern them, leaving contradictions and violations undetectable by static verification.
 
-UQL resolves these failures by defining an abstract conceptual model with explicit context boundaries, decidable verification tiers, and clean separation between semantic truth and surface projections.
+UQL resolves these failures by defining an abstract conceptual model with explicit context boundaries, a primitive-free Domain Algebra separated from Representation Bindings, and decidable verification tiers.
 
 ---
 
 ## Design Bounds
 
-1. **Single Source of Truth**: Every concept, entity, relation, lifecycle, and statement has one authoritative definition; prose views, diagrams, linter rules, and wire contracts are derived or verified projections.
+1. **Single Source of Truth**: Every concept, domain type, operation, entity, relation, lifecycle, and statement has one authoritative definition; prose views, diagrams, linter rules, code skeletons, and wire contracts are derived or verified projections.
 2. **Contract First**: Structural boundaries and cross-context references are explicit, machine-checkable contracts rather than informal conventions.
 3. **Shift Left**: Defects are caught at the earliest deterministic verification level before downstream testing or manual review.
 4. **Reuse Before Invention**: Implementations adopt published standards and established tools wherever they satisfy a conformance level.
 5. **Decidability Over Ambition**: Verification separates local structural validation, closed-world finite graph evaluation, and bounded design-time consistency rather than claiming general theorem proving over unrestricted natural language.
-6. **Separation of Concerns**: The abstract conceptual model stays independent of markup formats, serialization syntaxes, prose linters, constraint engines, and transport bindings.
+6. **Primitive-Free Domain Core**: Raw serialization primitives never appear inside a Domain Algebra; every property references another domain type and every operation maps domain types to a domain type.
+7. **Separation of Concerns**: The abstract conceptual model stays independent of authoring syntaxes, markup formats, prose linters, constraint engines, and transport bindings.
 
 ---
 
@@ -42,10 +44,17 @@ Every concept in this specification carries one definition, explicit surface for
 
 | Concept | Surface Forms | Taxonomic / Lexical Properties | Definition |
 |---|---|---|---|
-| **Bounded Context** | Bounded Context, Bounded Contexts | — | A URI-addressed scope owning a Vocabulary, zero or more Models, Lifecycles, and Statements, together with explicit aliased imports of other scopes. |
+| **Bounded Context** | Bounded Context, Bounded Contexts | — | A URI-addressed scope owning a Vocabulary, a Domain Algebra, zero or more Models, Lifecycles, and Statements, together with explicit aliased imports of other scopes. |
 | **Vocabulary** | Vocabulary, Vocabularies | — | The set of Concept definitions and typed Relation declarations valid inside a Bounded Context. |
 | **Concept** | Concept, Concepts | — | A named domain category carrying one definition, surface forms, optional case-sensitivity flag, and optional subtype, disjointness, or enumeration constraints. |
 | **Enumeration** | Enumeration, Enumerations | closed or open | A set of named member categories belonging to a Concept; a closed enumeration forbids unlisted members, whereas an open enumeration permits extension. |
+| **Domain Algebra** | Domain Algebra, Domain Algebras | Primitive-free | A closed algebraic specification composed exclusively of Atoms, Products, Sums, Collections, and Operations with zero raw serialization primitives. |
+| **Atom** | Atom, Atoms | Opaque leaf | An indivisible, encapsulated domain type with no exposed primitive representation inside the Domain Algebra. |
+| **Product** | Product, Products | Composite type | An encapsulated composite domain type whose members are typed exclusively as other Domain Algebra types, projected outward only at boundaries. |
+| **Sum** | Sum, Sums | closed or open union | A disjoint union composed exclusively of other Domain Algebra types; a closed Sum permits exhaustive case elimination. |
+| **Collection** | Collection, Collections | Named opaque container | A named, encapsulated domain type wrapping a closed or invariant-bearing set of a single member Domain Algebra type (Collection of T wrapped as named type Y); unnamed collections never appear in signatures. |
+| **Operation** | Operation, Operations | Pure signature | A typed domain morphism taking zero or more Domain Algebra types and returning a Domain Algebra type. |
+| **Representation Binding** | Representation Binding, Representation Bindings | External to Domain Algebra | A boundary specification that imports a Domain Algebra without modifying it, binds primitive encodings strictly to Atoms, and projects concrete transports or storage formats. |
 | **Relation** | Relation, Relations | Typed domain & range | A directed association linking a source Concept to a target Concept with declared cardinality. |
 | **Model** | Model, Models | — | A finite, typed graph of Entity instances and Relation edges expressed over one or more Vocabulary scopes. |
 | **Entity** | Entity, Entities | Typed by Concepts | A uniquely identified domain node typed by one or more Concepts. |
@@ -53,7 +62,7 @@ Every concept in this specification carries one definition, explicit surface for
 | **Lifecycle** | Lifecycle, Lifecycles | Finite state machine | The declared states, terminal states, and permitted (from, event, to) transitions of a subject Concept. |
 | **Statement** | Statement, Statements | Falsifiable invariant | A declarative present-tense constraint quantified over the Concepts, Relations, or Lifecycles in scope. |
 | **Prose** | Prose | — | Human-readable explanatory text grounded in a Vocabulary and checked for lexical and editorial hygiene without serving as an executable logic syntax. |
-| **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A deterministic defect in a UQL artifact itself, such as an invalid structure, unresolved import alias, unaliased term clash, duplicate surface form, or circular definition. |
+| **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A deterministic defect in a UQL artifact itself, such as an invalid structure, leaked raw primitive, unresolved import alias, unaliased term clash, duplicate surface form, or circular definition. |
 | **Violation** | Violation, Violations | Disjoint from Diagnostic | A concrete counterexample demonstrating that a Model, Lifecycle trace, or bound target artifact falsifies a Statement in scope. |
 
 ---
@@ -64,18 +73,21 @@ UQL separates three orthogonal layers:
 
 ```text
 +-----------------------------------------------------------------------+
-|  3. Surface Projections & Bindings (External to Core)                 |
-|     - Authoring formats, prose linters, documentation & diagrams      |
-|     - Transport / interface contract projections                      |
+|  3. Representation Bindings & Surface Projections (External to Core)  |
+|     - Concrete Representation Bindings importing a Domain Algebra     |
+|       to bind Atom encodings and project external transports          |
+|     - Prose linters, documentation portals, diagrams, code skeletons  |
 +-----------------------------------------------------------------------+
                                   ^
-                                  |  parse / project
+                                  |  import / project
                                   v
 +-----------------------------------------------------------------------+
 |  2. Abstract Conceptual Model (This Specification)                    |
 |     - Bounded Contexts & explicitly aliased URI imports               |
 |     - Vocabularies: Concepts, Forms, Open/Closed Enumerations,        |
 |       Subtyping, Disjointness, Typed Relations                        |
+|     - Domain Algebra: Atoms, Products, Sums, Collections, Operations  |
+|       (100% primitive-free)                                           |
 |     - Models, Entities, Cross-Layer Realizations & Lifecycles         |
 |     - Falsifiable Statements                                          |
 +-----------------------------------------------------------------------+
@@ -85,19 +97,21 @@ UQL separates three orthogonal layers:
 +-----------------------------------------------------------------------+
 |  1. Conformance Verification Levels (External Implementations)        |
 |     - Level 1: Prose & Lexical Hygiene                                |
-|     - Level 2: Structural, Taxonomic & Referential Integrity          |
+|     - Level 2: Structural, Algebraic, Taxonomic & Referential Checks  |
 |     - Level 3: Transitive Graph, Lifecycle & Consistency Verification |
-|     - Level 4: Downstream Artifact & Contract Binding                 |
+|     - Level 4: Representation Binding & Transport Projection          |
 +-----------------------------------------------------------------------+
 ```
 
-### Scoping and Composition Semantics
+### Scoping, Encapsulation, and Composition Semantics
 
-1. **URI Identity**: Every Bounded Context has a globally unique URI; every local Concept and Entity resolves unambiguously relative to its owning URI.
-2. **Explicit Aliased Imports**: A Bounded Context imports external vocabularies via declared aliases rather than copying definitions. Unaliased clashes across imported scopes emit an ambiguity Diagnostic rather than silently shadowing.
+1. **URI Identity**: Every Bounded Context has a globally unique URI; every local Concept, Domain Algebra type, and Entity resolves unambiguously relative to its owning URI.
+2. **Explicit Aliased Imports**: A Bounded Context imports external scopes via declared aliases rather than copying definitions. Unaliased clashes across imported scopes emit an ambiguity Diagnostic rather than silently shadowing.
 3. **Metamodel vs. Domain Vocabulary Separation**: Reusable structural schemas reference abstract Concept slots, while each Bounded Context supplies domain-specific Enumeration members as context data.
-4. **Surface-Form Normalization**: Each Concept declares its canonical identifier, accepted surface forms (covering inflections and plurals without delimiter-suffix workarounds), and an explicit case-sensitivity flag so uppercase markers or acronyms do not collide with ordinary words.
-5. **Closed-World Validation vs. Bounded Consistency**: Evaluating Statements against a concrete Model operates under closed-world semantics over finite graphs; checking whether a set of Statements contradicts itself operates under bounded relational satisfiability.
+4. **Strict Primitive Exclusion**: Inside a Domain Algebra, referencing a raw primitive (string, integer, boolean, naked array, or literal discriminator) emits a Diagnostic error. Encodings enter strictly through a downstream Representation Binding that imports the Domain Algebra.
+5. **Named Wrapping and Zero Anonymous Unions**: Every closed Sum — including presence or absence outcomes — and every closed or invariant-bearing collection over a member type T is bound to a named domain type Y; only Y appears in Products, Sums, and Operations. Any unnamed collection, unnamed union, or generic optionality emits a Diagnostic error. Unbounded open sequences (such as streams) belong strictly to Representation Bindings and emit a Diagnostic error inside a Domain Algebra unless the Bounded Context models stream management itself.
+6. **Surface-Form Normalization**: Each Concept declares its canonical identifier, accepted surface forms (covering inflections and plurals without delimiter-suffix workarounds), and an explicit case-sensitivity flag so uppercase markers or acronyms do not collide with ordinary words.
+7. **Closed-World Validation vs. Bounded Consistency**: Evaluating Statements against a concrete Model operates under closed-world semantics over finite graphs; checking whether a set of Statements contradicts itself operates under bounded relational satisfiability.
 
 ---
 
@@ -110,16 +124,28 @@ A root context Governance defines User (an open Enumeration) and Developer as mu
 - An Entity typed as both Reviewer and gov:User triggers a disjointness Violation via subtype propagation across the import boundary.
 - Prose inside Review references inflected forms declared in Governance without copying definitions or attaching suffixes outside delimiters.
 
-### 2. Transitive Graph Invariants and Cross-Layer Realization
+### 2. Primitive-Free Domain Algebra and External Representation Binding
+
+A Billing context defines its Domain Algebra with zero primitives:
+
+- **Atoms**: AccountId, OwnerId, LimitDate, EvaluationDate, DistanceAmount, UsageHours.
+- **Closed Sum**: CoverageLimit as the disjoint union of DateLimit (containing LimitDate), DistanceLimit (containing DistanceAmount), and UsageLimit (containing UsageHours).
+- **Collection**: CoverageLimits over CoverageLimit, constrained as non-empty and unique per variant.
+- **Products and Closed Sum**: AccountDetails (composed of AccountId, OwnerId, and CoverageLimits), ActiveAccount, TerminatedAccount, and Account (closed union of ActiveAccount and TerminatedAccount).
+- **Operations**: evaluateLimit mapping (AccountDetails, EvaluationDate) to the named closed Sum LimitEvaluation (ReachedLimit or WithinLimits); evaluate mapping (AccountDetails, EvaluationDate) to Account.
+
+A separate Representation Binding imports Billing, binds each Atom to a concrete encoding (such as a UUID string, calendar date, or positive integer), and projects synchronous request-response contracts, asynchronous event contracts, and encapsulated domain code from the single Domain Algebra.
+
+### 3. Transitive Graph Invariants and Cross-Layer Realization
 
 A reusable architecture metamodel defines Tier, Component, Application, Service, realizes, and dependsOn. A context supplies its own closed Enumeration of allowed Tier categories as data.
 
 - *"Every Service realizes an existing Component."* — An unlinked Service emits a realization Violation.
 - *"No Application depends on another Application directly or transitively."* — A multi-hop path Application A → Service X → Application B emits a Violation carrying the exact witness path.
 
-### 3. Finite Lifecycle and Cross-Context Identity
+### 4. Finite Lifecycle and Cross-Context Identity
 
-A Billing context defines Account with a closed status Enumeration (Active, Inactive), an open reason Enumeration, a Lifecycle with terminal states, and a typed cross-context reference to an identity Concept owned by a sibling context.
+A context defines a Lifecycle with declared states, terminal states, permitted (from, event, to) transitions, and typed cross-context references to identity Atoms owned by sibling Bounded Contexts.
 
 - A transition originating from a terminal state emits a lifecycle Violation.
 - A reference targeting an undeclared alias or missing Concept emits a Diagnostic.
@@ -131,9 +157,9 @@ A Billing context defines Account with a closed status Enumeration (Active, Inac
 Implementations declare conformance incrementally across four levels:
 
 1. **Level 1 — Prose & Lexical Hygiene**: Verifies Prose fields against the active Vocabulary (surface forms, case-sensitive markers, forbidden synonyms, editorial clarity) while skipping literal code spans and headings.
-2. **Level 2 — Structural, Taxonomic & Referential Integrity**: Validates Bounded Context structure, resolves aliased imports, checks open and closed Enumeration membership, enforces subtype and disjointness axioms, verifies cross-layer Realization links, and detects duplicate surface forms or circular definitions (Diagnostic).
+2. **Level 2 — Structural, Algebraic, Taxonomic & Referential Integrity**: Validates Bounded Context structure, enforces primitive-free Domain Algebra rules (rejecting raw primitives and unnamed collection types inside domain scopes), resolves aliased imports, checks open and closed Enumeration membership, enforces subtype and disjointness axioms, verifies cross-layer Realization links, and detects duplicate surface forms or circular definitions (Diagnostic).
 3. **Level 3 — Transitive Graph, Lifecycle & Consistency Verification**: Evaluates recursive and transitive Relation invariants with concrete witness paths, verifies Lifecycle traces against permitted transitions and terminal states, and optionally checks Statement sets for design-time contradiction or unreachable lifecycle states.
-4. **Level 4 — Downstream Contract & Artifact Grounding**: Projects a Bounded Context's domain types to external interface contracts (or checks hand-maintained contracts for conformance) and delegates technology-specific code checks to dedicated static analyzers.
+4. **Level 4 — Representation Binding & Transport Grounding**: Imports a Domain Algebra into concrete Representation Bindings to project or verify external interface contracts, encapsulated domain code skeletons, and technology-specific static analysis targets.
 
 ---
 
@@ -150,9 +176,10 @@ Implementations declare conformance incrementally across four levels:
 1. **Canonical Statement Representation**: What minimal abstract syntax for Statements balances deterministic projection to readable Prose with compilation to Level 3 graph and consistency verifiers?
 2. **Definition Acyclicity Policy**: Which cycles inside Vocabulary definitions are fatal Diagnostic errors versus permissible mutual clarifications?
 3. **Cross-Context Mapping Semantics**: Beyond aliased imports, what minimal primitives are required to express explicit concept equivalence or translation across independent Bounded Contexts?
+4. **Algebraic Invariant Scope**: Which structural invariants on Collections and Products (non-empty, unique-by-variant, ordering) belong in the core Domain Algebra versus general Statements?
 
 ---
 
 ## Related Documents
 
-- [Reference Implementation](../reference-implementation.md) — Concrete specifications, interchange bindings, empirical research, and tooling stack implementing Levels 1–4.
+- [Reference Implementation](../reference-implementation.md) — Concrete specifications, authoring syntax, interchange bindings, empirical research, and tooling stack implementing Levels 1–4.
