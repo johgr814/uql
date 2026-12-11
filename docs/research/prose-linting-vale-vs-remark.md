@@ -1,6 +1,5 @@
 # Prose Linting: Vale vs. `remark` on Live Rule Corpus
 
-- **Version**: 0.1.0
 - **Related RFC**: [Ubiquitous Language (UQL)](../rfcs/ubiquitous-language.md)
 - **Prior Research**: [Prior Art & Trade-Off Analysis](./prior-art-and-tradeoffs.md), [Tracer-Bullet Benchmark Results](./tracer-bullet-results.md)
 - **Executable Spike**: [spikes/prose-linters/](../../spikes/prose-linters/)

@@ -1,6 +1,5 @@
 # Prior Art & Trade-Off Analysis for UQL
 
-- **Version**: 0.1.0
 - **Related RFC**: [Ubiquitous Language (UQL)](../rfcs/ubiquitous-language.md)
 - **Status**: Complete (Initial Pass)
 - **Date**: 2026-12-10

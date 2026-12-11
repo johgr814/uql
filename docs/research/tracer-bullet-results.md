@@ -1,6 +1,5 @@
 # Tracer-Bullet Benchmark Results (Options A, B, C & TypeSpec)
 
-- **Version**: 0.1.0
 - **Related RFC**: [Ubiquitous Language (UQL)](../rfcs/ubiquitous-language.md)
 - **Prior Research**: [Prior Art & Trade-Off Analysis](./prior-art-and-tradeoffs.md)
 - **Executable Spike**: [spikes/option-comparison/](../../spikes/option-comparison/)
