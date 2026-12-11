@@ -1,0 +1,115 @@
+id: https://example.org/linkml/uql-contract-arch
+name: uql_contract_arch
+title: UQL Contract & Architecture Metamodel (LinkML Spike)
+prefixes:
+  linkml: https://w3id.org/linkml/
+  uql: https://uql.dev/ns#
+  policy: https://example.org/contexts/policy#
+  vehicle: https://example.org/contexts/customer-vehicle#
+  dealer: https://example.org/contexts/dealer#
+default_prefix: uql
+default_range: string
+imports:
+  - linkml:types
+
+enums:
+  ContractStatus:
+    description: Closed lifecycle status indicating whether the contract is active or inactive.
+    permissible_values:
+      active:
+        description: Active contract with coverage in good standing.
+      inactive:
+        description: Contract whose coverage is not currently active.
+  DistanceUnit:
+    permissible_values:
+      miles:
+      kilometers:
+
+classes:
+  NamedEntity:
+    abstract: true
+    attributes:
+      id:
+        identifier: true
+        range: string
+        required: true
+
+  Component:
+    is_a: NamedEntity
+
+  Service:
+    is_a: NamedEntity
+    attributes:
+      realizes:
+        range: Component
+        required: true
+        inlined: false
+      dependsOn:
+        range: NamedEntity
+        multivalued: true
+        inlined: false
+
+  Solution:
+    is_a: NamedEntity
+    attributes:
+      dependsOn:
+        range: NamedEntity
+        multivalued: true
+        inlined: false
+
+  Term:
+    abstract: true
+    attributes:
+      type:
+        designates_type: true
+        required: true
+
+  DateLimit:
+    is_a: Term
+    attributes:
+      expirationDate:
+        range: date
+        required: true
+
+  OdometerLimit:
+    is_a: Term
+    attributes:
+      distance:
+        range: integer
+        minimum_value: 1
+        required: true
+      unit:
+        range: DistanceUnit
+        required: true
+
+  HoursLimit:
+    is_a: Term
+    attributes:
+      hours:
+        range: integer
+        minimum_value: 1
+        required: true
+
+  Contract:
+    is_a: NamedEntity
+    attributes:
+      status:
+        range: ContractStatus
+        required: true
+      policyId:
+        range: string
+        required: true
+        slot_uri: policy:PolicyId
+      vin:
+        range: string
+        required: true
+        slot_uri: vehicle:Vin
+      dealerNumber:
+        range: string
+        required: true
+        slot_uri: dealer:DealerNumber
+      terms:
+        range: Term
+        multivalued: true
+        inlined_as_list: true
+        required: true

@@ -1,0 +1,47 @@
+id: enterprise-system-valid
+uri: https://example.org/contexts/arch-valid
+vocabulary:
+  concepts:
+    - id: Horizon
+      definition: Business value horizon framing an architectural tier.
+      enumeration:
+        kind: closed
+        members: [tactical, strategic, business-facts, already-present]
+    - id: Tier
+      definition: Architectural layer in an enterprise topology.
+    - id: Component
+      definition: Logical capability block in an enterprise architecture.
+    - id: Solution
+      definition: End-user facing application in the solution tier.
+    - id: Service
+      definition: Domain service realizing an enterprise component.
+entities:
+  - id: tier-solution
+    types: [Tier]
+    horizon: tactical
+  - id: tier-domain
+    types: [Tier]
+    horizon: strategic
+  - id: comp-contract
+    types: [Component]
+    tier: tier-domain
+  - id: comp-policy
+    types: [Component]
+    tier: tier-domain
+  - id: svc-contract
+    types: [Service]
+    tier: tier-domain
+    realizes: comp-contract
+    contractUri: https://schema-portal.international.com/raw/domains/contract/event/v1/Contract.json
+  - id: svc-policy
+    types: [Service]
+    tier: tier-domain
+    realizes: comp-policy
+  - id: sol-dealer-portal
+    types: [Solution]
+    tier: tier-solution
+    dependsOn: [svc-contract]
+  - id: sol-claims-app
+    types: [Solution]
+    tier: tier-solution
+    dependsOn: [svc-contract, svc-policy]

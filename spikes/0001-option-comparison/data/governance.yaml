@@ -1,0 +1,36 @@
+id: governance
+uri: https://thruput.se/contexts/governance
+vocabulary:
+  concepts:
+    - id: User
+      definition: Whoever consumes the software or system to fulfill a need.
+      forms: [User, Users]
+      disjointWith: [Developer]
+      enumeration:
+        kind: open
+        members: [EndUser, Operator, ExternalSystem, AIAgent]
+    - id: EndUser
+      definition: A person who uses the product to meet their own need.
+      subClassOf: [User]
+    - id: Operator
+      definition: A person who keeps the system running in production.
+      subClassOf: [User]
+    - id: ExternalSystem
+      definition: A system outside the current codebase that interacts with it.
+      subClassOf: [User]
+    - id: AIAgent
+      definition: A program that pursues a goal autonomously using a model.
+      subClassOf: [User]
+    - id: Developer
+      definition: A person or AI agent who writes, reviews, or maintains the code.
+      forms: [Developer, Developers]
+      disjointWith: [User]
+    - id: Environment
+      definition: Target runtime platform or deployment context.
+      forms: [Environment, Environments]
+    - id: CompatibilityBranch
+      definition: Conditional code path added for an alternate platform or shell.
+      forms: [Compatibility branch, Compatibility branches]
+    - id: Contract
+      definition: Formal boundary specification between producer and consumer.
+      forms: [Contract, Contracts]

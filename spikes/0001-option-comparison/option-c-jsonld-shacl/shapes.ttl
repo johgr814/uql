@@ -1,0 +1,47 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix uql:  <https://uql.dev/ns#> .
+@prefix gov:  <https://thruput.se/contexts/governance#> .
+
+# 1. Governance Disjointness: Developer cannot also be a User (works over rdfs:subClassOf!)
+uql:DeveloperNotUserShape a sh:NodeShape ;
+  sh:targetClass gov:Developer ;
+  sh:not [ sh:class gov:User ] ;
+  sh:message "DisjointnessViolation: Entity is both Developer and User." .
+
+# 2. Architecture Transitive Rule: No Solution depends on another Solution (1+ hops via sh:oneOrMorePath!)
+uql:SolutionIsolationShape a sh:NodeShape ;
+  sh:targetClass uql:Solution ;
+  sh:property [
+    sh:path [ sh:oneOrMorePath uql:dependsOn ] ;
+    sh:not [ sh:class uql:Solution ] ;
+    sh:message "SolutionIsolationViolation: Solution depends (directly or transitively) on another Solution." ;
+  ] .
+
+# 3. Cross-Layer Realization: Every Service must realize a declared Component
+uql:ServiceRealizationShape a sh:NodeShape ;
+  sh:targetClass uql:Service ;
+  sh:property [
+    sh:path uql:realizes ;
+    sh:minCount 1 ;
+    sh:class uql:Component ;
+    sh:message "BrokenRealization: Service must realize an existing Component." ;
+  ] .
+
+# 4. Data-driven Vocabulary Enumeration: Tier horizon must be a declared HorizonMember
+uql:TierHorizonShape a sh:NodeShape ;
+  sh:targetClass uql:Tier ;
+  sh:property [
+    sh:path uql:horizon ;
+    sh:class uql:HorizonMember ;
+    sh:message "InvalidVocabularyValue: Tier horizon is not a member of the context Horizon vocabulary." ;
+  ] .
+
+# 5. Cross-context Concept Reference Integrity
+uql:ConceptRefShape a sh:NodeShape ;
+  sh:targetSubjectsOf uql:referencesConcept ;
+  sh:property [
+    sh:path uql:referencesConcept ;
+    sh:class uql:Concept ;
+    sh:message "MissingReferencedConcept: Referenced concept does not exist in imported contexts." ;
+  ] .

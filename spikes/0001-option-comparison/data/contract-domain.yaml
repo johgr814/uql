@@ -1,0 +1,60 @@
+id: contract
+uri: https://example.org/contexts/contract
+imports:
+  - alias: policy
+    uri: https://example.org/contexts/policy
+  - alias: vehicle
+    uri: https://example.org/contexts/customer-vehicle
+  - alias: dealer
+    uri: https://example.org/contexts/dealer
+vocabulary:
+  concepts:
+    - id: Contract
+      definition: Coverage contract binding policy, vehicle, dealer, and coverage terms.
+      forms: [Contract, Contracts]
+    - id: ContractStatus
+      definition: Closed claimability status of a contract.
+      enumeration:
+        kind: closed
+        members: [active, inactive]
+    - id: Inactivation
+      definition: Extendable reason why a contract is inactive.
+      enumeration:
+        kind: open
+        members: [Pending, Suspended, Cancelled, Expired]
+    - id: Term
+      definition: Coverage expiration threshold evaluated as OR.
+      enumeration:
+        kind: closed
+        members: [DateLimit, OdometerLimit, HoursLimit]
+entities:
+  - id: contract-entity
+    types: [Contract]
+    referencesContextConcept:
+      - policy:PolicyId
+      - vehicle:Vin
+      - dealer:DealerNumber
+      - missingCtx:GhostId
+lifecycle:
+  subject: Contract
+  states: [Pending, Active, Suspended, Cancelled, Expired]
+  terminalStates: [Cancelled, Expired]
+  transitions:
+    - { from: Pending, to: Active, event: ContractActivated }
+    - { from: Active, to: Suspended, event: ContractSuspended }
+    - { from: Active, to: Cancelled, event: ContractCancelled }
+    - { from: Active, to: Expired, event: TermExhausted }
+    - { from: Suspended, to: Active, event: ContractReinstated }
+    - { from: Suspended, to: Cancelled, event: ContractCancelled }
+  observedTraces:
+    - id: valid-reinstatement-then-cancel
+      steps:
+        - { from: Pending, to: Active, event: ContractActivated }
+        - { from: Active, to: Suspended, event: ContractSuspended }
+        - { from: Suspended, to: Active, event: ContractReinstated }
+        - { from: Active, to: Cancelled, event: ContractCancelled }
+    - id: illegal-reinstate-after-cancel
+      steps:
+        - { from: Pending, to: Active, event: ContractActivated }
+        - { from: Active, to: Cancelled, event: ContractCancelled }
+        - { from: Cancelled, to: Active, event: ContractReinstated }

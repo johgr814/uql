@@ -1,0 +1,37 @@
+id: enterprise-system-broken
+uri: https://example.org/contexts/arch-broken
+vocabulary:
+  concepts:
+    - id: Horizon
+      definition: Business value horizon framing an architectural tier.
+      enumeration:
+        kind: closed
+        members: [tactical, strategic, business-facts, already-present]
+    - id: Tier
+      definition: Architectural layer in an enterprise topology.
+    - id: Component
+      definition: Logical capability block in an enterprise architecture.
+    - id: Solution
+      definition: End-user facing application in the solution tier.
+    - id: Service
+      definition: Domain service realizing an enterprise component.
+entities:
+  - id: tier-bad
+    types: [Tier]
+    horizon: imaginary-horizon
+  - id: comp-contract
+    types: [Component]
+    tier: tier-bad
+  - id: svc-bridge
+    types: [Service]
+    realizes: comp-contract
+    dependsOn: [sol-claims-app]
+  - id: svc-orphan
+    types: [Service]
+    realizes: comp-does-not-exist
+  - id: sol-dealer-portal
+    types: [Solution]
+    dependsOn: [svc-bridge]
+  - id: sol-claims-app
+    types: [Solution]
+    dependsOn: []

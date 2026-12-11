@@ -1,0 +1,19 @@
+contexts:
+  - id: policy
+    uri: https://example.org/contexts/policy
+    vocabulary:
+      concepts:
+        - id: PolicyId
+          definition: Unique identifier of a policy.
+  - id: customer-vehicle
+    uri: https://example.org/contexts/customer-vehicle
+    vocabulary:
+      concepts:
+        - id: Vin
+          definition: 17-character vehicle identification number.
+  - id: dealer
+    uri: https://example.org/contexts/dealer
+    vocabulary:
+      concepts:
+        - id: DealerNumber
+          definition: 6-character alphanumeric dealer identifier.

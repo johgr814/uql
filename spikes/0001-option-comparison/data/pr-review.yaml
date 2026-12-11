@@ -1,0 +1,18 @@
+id: pr-review
+uri: https://thruput.se/contexts/pr-review
+imports:
+  - alias: gov
+    uri: https://thruput.se/contexts/governance
+vocabulary:
+  concepts:
+    - id: Reviewer
+      definition: A developer performing a pull request review.
+      forms: [Reviewer, Reviewers]
+      subClassOf: [gov:Developer]
+entities:
+  - id: alice-reviewer
+    types: [Reviewer]
+  - id: bob-conflict
+    types: [Reviewer, gov:EndUser]
+proseChecks:
+  - "Avoid compatibility branches for environments where the tool does not run."
