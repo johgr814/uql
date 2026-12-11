@@ -1,6 +1,6 @@
-# RFC 0001: Ubiquitous Language (`uql`)
+# RFC 0001: Ubiquitous Language (UQL)
 
-- **Feature Name**: `ubiquitous-language` (`uql`)
+- **Feature Name**: ubiquitous-language (UQL)
 - **Status**: Draft
 - **Start Date**: 2026-11-21
 - **Last Updated**: 2026-12-10
@@ -9,7 +9,7 @@
 
 ## Summary
 
-`Ubiquitous Language` (`uql`) is a modeling and language specification that unifies context-scoped vocabularies, typed structural models, finite state lifecycles, and falsifiable declarative statements under one verifiable semantic foundation. Concrete interchange formats, prose linters, constraint evaluators, and code-generation bindings live outside this specification in the [Reference Implementation](../reference-implementation.md).
+Ubiquitous Language (UQL) is a modeling and language specification that unifies context-scoped vocabularies, typed structural models, finite state lifecycles, and falsifiable declarative statements under one verifiable semantic foundation. Concrete interchange formats, prose linters, constraint evaluators, and code-generation bindings live outside this specification in the [Reference Implementation](../reference-implementation.md).
 
 ---
 
@@ -21,7 +21,7 @@ Communication fails whenever humans and AI agents exchange natural language with
 2. **Conflated metamodels and domain vocabularies**: Rigid schemas hardcode organization-specific taxonomies instead of treating domain vocabularies as composable context data.
 3. **Disconnected models and rules**: Structural entities, directional relations, lifecycles, and cross-context references remain opaque strings detached from the invariants that govern them, leaving contradictions and violations undetectable by static verification.
 
-`uql` resolves these failures by defining an abstract conceptual model with explicit context boundaries, decidable verification tiers, and clean separation between semantic truth and surface projections.
+UQL resolves these failures by defining an abstract conceptual model with explicit context boundaries, decidable verification tiers, and clean separation between semantic truth and surface projections.
 
 ---
 
@@ -42,25 +42,25 @@ Every concept in this specification carries one definition, explicit surface for
 
 | Concept | Surface Forms | Taxonomic / Lexical Properties | Definition |
 |---|---|---|---|
-| **Bounded Context** | `Bounded Context`, `Bounded Contexts` | — | A URI-addressed scope owning a `Vocabulary`, zero or more `Model`s, `Lifecycle`s, and `Statement`s, together with explicit aliased imports of other scopes. |
-| **Vocabulary** | `Vocabulary`, `Vocabularies` | — | The set of `Concept` definitions and typed `Relation` declarations valid inside a `Bounded Context`. |
-| **Concept** | `Concept`, `Concepts` | — | A named domain category carrying one definition, surface forms, optional case-sensitivity flag, and optional subtype, disjointness, or enumeration constraints. |
-| **Enumeration** | `Enumeration`, `Enumerations` | `closed` or `open` | A set of named member categories belonging to a `Concept`; a `closed` enumeration forbids unlisted members, whereas an `open` enumeration permits extension. |
-| **Relation** | `Relation`, `Relations` | Typed domain & range | A directed association linking a source `Concept` to a target `Concept` with declared cardinality. |
-| **Model** | `Model`, `Models` | — | A finite, typed graph of `Entity` instances and `Relation` edges expressed over one or more `Vocabulary` scopes. |
-| **Entity** | `Entity`, `Entities` | Typed by `Concept`s | A uniquely identified domain node typed by one or more `Concept`s. |
-| **Realization** | `Realization`, `Realizations` | Cross-layer `Relation` | A typed assertion that an `Entity` or `Model` at a concrete abstraction level implements or refines one at a higher abstraction level. |
-| **Lifecycle** | `Lifecycle`, `Lifecycles` | Finite state machine | The declared states, terminal states, and permitted `(from, event, to)` transitions of a subject `Concept`. |
-| **Statement** | `Statement`, `Statements` | Falsifiable invariant | A declarative present-tense constraint quantified over the `Concept`s, `Relation`s, or `Lifecycle`s in scope. |
-| **Prose** | `Prose` | — | Human-readable explanatory text grounded in a `Vocabulary` and checked for lexical and editorial hygiene without serving as an executable logic syntax. |
-| **Diagnostic** | `Diagnostic`, `Diagnostics` | Disjoint from `Violation` | A deterministic defect in a `uql` artifact itself, such as an invalid structure, unresolved import alias, unaliased term clash, duplicate surface form, or circular definition. |
-| **Violation** | `Violation`, `Violations` | Disjoint from `Diagnostic` | A concrete counterexample demonstrating that a `Model`, `Lifecycle` trace, or bound target artifact falsifies a `Statement` in scope. |
+| **Bounded Context** | Bounded Context, Bounded Contexts | — | A URI-addressed scope owning a Vocabulary, zero or more Models, Lifecycles, and Statements, together with explicit aliased imports of other scopes. |
+| **Vocabulary** | Vocabulary, Vocabularies | — | The set of Concept definitions and typed Relation declarations valid inside a Bounded Context. |
+| **Concept** | Concept, Concepts | — | A named domain category carrying one definition, surface forms, optional case-sensitivity flag, and optional subtype, disjointness, or enumeration constraints. |
+| **Enumeration** | Enumeration, Enumerations | closed or open | A set of named member categories belonging to a Concept; a closed enumeration forbids unlisted members, whereas an open enumeration permits extension. |
+| **Relation** | Relation, Relations | Typed domain & range | A directed association linking a source Concept to a target Concept with declared cardinality. |
+| **Model** | Model, Models | — | A finite, typed graph of Entity instances and Relation edges expressed over one or more Vocabulary scopes. |
+| **Entity** | Entity, Entities | Typed by Concepts | A uniquely identified domain node typed by one or more Concepts. |
+| **Realization** | Realization, Realizations | Cross-layer Relation | A typed assertion that an Entity or Model at a concrete abstraction level implements or refines one at a higher abstraction level. |
+| **Lifecycle** | Lifecycle, Lifecycles | Finite state machine | The declared states, terminal states, and permitted (from, event, to) transitions of a subject Concept. |
+| **Statement** | Statement, Statements | Falsifiable invariant | A declarative present-tense constraint quantified over the Concepts, Relations, or Lifecycles in scope. |
+| **Prose** | Prose | — | Human-readable explanatory text grounded in a Vocabulary and checked for lexical and editorial hygiene without serving as an executable logic syntax. |
+| **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A deterministic defect in a UQL artifact itself, such as an invalid structure, unresolved import alias, unaliased term clash, duplicate surface form, or circular definition. |
+| **Violation** | Violation, Violations | Disjoint from Diagnostic | A concrete counterexample demonstrating that a Model, Lifecycle trace, or bound target artifact falsifies a Statement in scope. |
 
 ---
 
 ## Conceptual Architecture
 
-`uql` separates three orthogonal layers:
+UQL separates three orthogonal layers:
 
 ```text
 +-----------------------------------------------------------------------+
@@ -93,11 +93,11 @@ Every concept in this specification carries one definition, explicit surface for
 
 ### Scoping and Composition Semantics
 
-1. **URI Identity**: Every `Bounded Context` has a globally unique URI; every local `Concept` and `Entity` resolves unambiguously relative to its owning URI.
-2. **Explicit Aliased Imports**: A `Bounded Context` imports external vocabularies via declared aliases rather than copying definitions. Unaliased clashes across imported scopes emit an ambiguity `Diagnostic` rather than silently shadowing.
-3. **Metamodel vs. Domain Vocabulary Separation**: Reusable structural schemas reference abstract `Concept` slots, while each `Bounded Context` supplies domain-specific `Enumeration` members as context data.
-4. **Surface-Form Normalization**: Each `Concept` declares its canonical identifier, accepted surface forms (covering inflections and plurals without bracket-suffix workarounds), and an explicit case-sensitivity flag so uppercase markers or acronyms do not collide with ordinary words.
-5. **Closed-World Validation vs. Bounded Consistency**: Evaluating `Statement`s against a concrete `Model` operates under closed-world semantics over finite graphs; checking whether a set of `Statement`s contradicts itself operates under bounded relational satisfiability.
+1. **URI Identity**: Every Bounded Context has a globally unique URI; every local Concept and Entity resolves unambiguously relative to its owning URI.
+2. **Explicit Aliased Imports**: A Bounded Context imports external vocabularies via declared aliases rather than copying definitions. Unaliased clashes across imported scopes emit an ambiguity Diagnostic rather than silently shadowing.
+3. **Metamodel vs. Domain Vocabulary Separation**: Reusable structural schemas reference abstract Concept slots, while each Bounded Context supplies domain-specific Enumeration members as context data.
+4. **Surface-Form Normalization**: Each Concept declares its canonical identifier, accepted surface forms (covering inflections and plurals without delimiter-suffix workarounds), and an explicit case-sensitivity flag so uppercase markers or acronyms do not collide with ordinary words.
+5. **Closed-World Validation vs. Bounded Consistency**: Evaluating Statements against a concrete Model operates under closed-world semantics over finite graphs; checking whether a set of Statements contradicts itself operates under bounded relational satisfiability.
 
 ---
 
@@ -105,24 +105,24 @@ Every concept in this specification carries one definition, explicit surface for
 
 ### 1. Bounded Context Composition and Disjointness
 
-A root context `Governance` defines `User` (an `open` `Enumeration`) and `Developer` as mutually disjoint `Concept`s. A downstream context `Review` imports `Governance` under alias `gov` and defines `Reviewer` as a subtype of `gov:Developer`.
+A root context Governance defines User (an open Enumeration) and Developer as mutually disjoint Concepts. A downstream context Review imports Governance under alias gov and defines Reviewer as a subtype of gov:Developer.
 
-- An `Entity` typed as both `Reviewer` and `gov:User` triggers a disjointness `Violation` via subtype propagation across the import boundary.
-- Prose inside `Review` references inflected forms declared in `Governance` without copying definitions or attaching suffixes outside delimiters.
+- An Entity typed as both Reviewer and gov:User triggers a disjointness Violation via subtype propagation across the import boundary.
+- Prose inside Review references inflected forms declared in Governance without copying definitions or attaching suffixes outside delimiters.
 
 ### 2. Transitive Graph Invariants and Cross-Layer Realization
 
-A reusable architecture metamodel defines `Tier`, `Component`, `Application`, `Service`, `realizes`, and `dependsOn`. A context supplies its own `closed` `Enumeration` of allowed `Tier` categories as data.
+A reusable architecture metamodel defines Tier, Component, Application, Service, realizes, and dependsOn. A context supplies its own closed Enumeration of allowed Tier categories as data.
 
-- *"Every `Service` realizes an existing `Component`."* — An unlinked `Service` emits a realization `Violation`.
-- *"No `Application` depends on another `Application` directly or transitively."* — A multi-hop path `Application A -> Service X -> Application B` emits a `Violation` carrying the exact witness path.
+- *"Every Service realizes an existing Component."* — An unlinked Service emits a realization Violation.
+- *"No Application depends on another Application directly or transitively."* — A multi-hop path Application A → Service X → Application B emits a Violation carrying the exact witness path.
 
 ### 3. Finite Lifecycle and Cross-Context Identity
 
-A `Billing` context defines `Account` with a `closed` status `Enumeration` (`Active`, `Inactive`), an `open` reason `Enumeration`, a `Lifecycle` with terminal states, and a typed cross-context reference to an identity `Concept` owned by a sibling context.
+A Billing context defines Account with a closed status Enumeration (Active, Inactive), an open reason Enumeration, a Lifecycle with terminal states, and a typed cross-context reference to an identity Concept owned by a sibling context.
 
-- A transition originating from a terminal state emits a lifecycle `Violation`.
-- A reference targeting an undeclared alias or missing `Concept` emits a `Diagnostic`.
+- A transition originating from a terminal state emits a lifecycle Violation.
+- A reference targeting an undeclared alias or missing Concept emits a Diagnostic.
 
 ---
 
@@ -130,10 +130,10 @@ A `Billing` context defines `Account` with a `closed` status `Enumeration` (`Act
 
 Implementations declare conformance incrementally across four levels:
 
-1. **Level 1 — Prose & Lexical Hygiene**: Verifies `Prose` fields against the active `Vocabulary` (surface forms, case-sensitive markers, forbidden synonyms, editorial clarity) while skipping literal code spans and headings.
-2. **Level 2 — Structural, Taxonomic & Referential Integrity**: Validates `Bounded Context` structure, resolves aliased imports, checks `open`/`closed` `Enumeration` membership, enforces subtype and disjointness axioms, verifies cross-layer `Realization` links, and detects duplicate surface forms or circular definitions (`Diagnostic`).
-3. **Level 3 — Transitive Graph, Lifecycle & Consistency Verification**: Evaluates recursive/transitive `Relation` invariants (`dependsOn+`) with concrete witness paths, verifies `Lifecycle` traces against permitted transitions and terminal states, and optionally checks `Statement` sets for design-time contradiction or unreachable lifecycle states.
-4. **Level 4 — Downstream Contract & Artifact Grounding**: Projects a `Bounded Context`'s domain types to external interface contracts (or checks hand-maintained contracts for conformance) and delegates technology-specific code checks to dedicated static analyzers.
+1. **Level 1 — Prose & Lexical Hygiene**: Verifies Prose fields against the active Vocabulary (surface forms, case-sensitive markers, forbidden synonyms, editorial clarity) while skipping literal code spans and headings.
+2. **Level 2 — Structural, Taxonomic & Referential Integrity**: Validates Bounded Context structure, resolves aliased imports, checks open and closed Enumeration membership, enforces subtype and disjointness axioms, verifies cross-layer Realization links, and detects duplicate surface forms or circular definitions (Diagnostic).
+3. **Level 3 — Transitive Graph, Lifecycle & Consistency Verification**: Evaluates recursive and transitive Relation invariants with concrete witness paths, verifies Lifecycle traces against permitted transitions and terminal states, and optionally checks Statement sets for design-time contradiction or unreachable lifecycle states.
+4. **Level 4 — Downstream Contract & Artifact Grounding**: Projects a Bounded Context's domain types to external interface contracts (or checks hand-maintained contracts for conformance) and delegates technology-specific code checks to dedicated static analyzers.
 
 ---
 
@@ -147,9 +147,9 @@ Implementations declare conformance incrementally across four levels:
 
 ## Open Specification Questions
 
-1. **Canonical Statement Representation**: What minimal abstract syntax for `Statement`s balances deterministic projection to readable `Prose` with compilation to Level 3 graph and consistency verifiers?
-2. **Definition Acyclicity Policy**: Which cycles inside `Vocabulary` definitions are fatal `Diagnostic` errors versus permissible mutual clarifications?
-3. **Cross-Context Mapping Semantics**: Beyond aliased imports, what minimal primitives are required to express explicit concept equivalence or translation across independent `Bounded Context`s?
+1. **Canonical Statement Representation**: What minimal abstract syntax for Statements balances deterministic projection to readable Prose with compilation to Level 3 graph and consistency verifiers?
+2. **Definition Acyclicity Policy**: Which cycles inside Vocabulary definitions are fatal Diagnostic errors versus permissible mutual clarifications?
+3. **Cross-Context Mapping Semantics**: Beyond aliased imports, what minimal primitives are required to express explicit concept equivalence or translation across independent Bounded Contexts?
 
 ---
 
