@@ -1,6 +1,7 @@
-# Research 0001: Prior Art & Trade-Off Analysis for `uql`
+# Prior Art & Trade-Off Analysis for UQL
 
-- **Related RFC**: [RFC 0001: Ubiquitous Language (`uql`)](../rfcs/0001-ubiquitous-language.md)
+- **Version**: 0.1.0
+- **Related RFC**: [Ubiquitous Language (UQL)](../rfcs/ubiquitous-language.md)
 - **Status**: Complete (Initial Pass)
 - **Date**: 2026-12-10
 
@@ -15,7 +16,7 @@ To keep this evaluation grounded in reality rather than abstract theory, every c
 3. **Domain & Wire Contract Layer**: A Bounded Context (e.g., `Contract`) owning its domain model once — closed status vs. open inactivation taxonomy, coverage `Term` union, lifecycle transitions (`Pending -> Active <-> Suspended -> Cancelled | Expired`), domain invariants, and typed cross-context identity references (`PolicyId`, `Vin`, `DealerNumber`) — cleanly connected to REST (`OpenAPI 3.1`) and Kafka (`JSON Schema 2020-12`) contracts and multi-language SDK codegen (`.NET`, `NPM`, `Python`).
 4. **Human + AI Authoring & Projection**: Clean, diffable text artifacts, navigable web/diagram projections, deterministic verification ("Shift Left"), and zero brittle `[[Term]]es` regex hacks.
 
-All candidates are scored against the six **Design Bounds** in RFC 0001: *Single Source of Truth*, *Contract First*, *Shift Left*, *Reuse Before Invention*, *Decidability Over Ambition*, and *Separation of Concerns*.
+All candidates are scored against the six **Design Bounds** in the UQL RFC: *Single Source of Truth*, *Contract First*, *Shift Left*, *Reuse Before Invention*, *Decidability Over Ambition*, and *Separation of Concerns*.
 
 ---
 
@@ -29,7 +30,7 @@ The single most important takeaway from the prior art is that **"modeling + ubiq
 | **B. Model Graph & Rule Evaluation** | Closed-world finite relational / graph validation (with transitive closure) | *"Every Service realizes a Component"*; *"No Solution depends on another Solution (`dependsOn+`)"*; cross-context `PolicyId` lookup | Raw JSON Schema and CUE lack native graph references and general transitive closure. |
 | **C. Rule Consistency & Lifecycle Verification** | Bounded relational SAT solving or decidable Description Logic (OWL 2 profiles) | *"Do two rules contradict each other?"*; *"Is `Cancelled` truly terminal?"*; *"Can an entity be both `Developer` and `User`?"* | Instance validators (JSON Schema, SHACL, Rego, plain Datalog) check *data against rules*, not whether *the rules themselves are contradictory*. |
 
-Recognizing this split prevents repeating RFC 0001 v0.1's mistake (trying to collapse prose, metamodels, wire schemas, and theorem proving into one custom grammar + SMT-LIB).
+Recognizing this split prevents repeating the v0.1 RFC's mistake (trying to collapse prose, metamodels, wire schemas, and theorem proving into one custom grammar + SMT-LIB).
 
 ---
 
@@ -81,9 +82,9 @@ Recognizing this split prevents repeating RFC 0001 v0.1's mistake (trying to col
 
 ---
 
-## 4. Answers to RFC 0001 Research Questions (Summary)
+## 4. Answers to UQL Research Questions (Summary)
 
-Mapping the findings directly back to the 8 Unresolved Questions in [RFC 0001](../rfcs/0001-ubiquitous-language.md#unresolved-questions--research-agenda):
+Mapping the findings directly back to the 8 Unresolved Questions in the [UQL RFC](../rfcs/ubiquitous-language.md):
 
 1. **Metamodel & Schema Foundation**: **JSON Schema 2020-12 alone is not enough** for graphs/cross-references, while **LinkML** or a **thin JSON-LD + JSON Schema 2020-12 metamodel** solves URI-addressed cross-document models cleanly. **TypeSpec** is the strongest complement specifically for projecting Domain Models → OpenAPI 3.1 + JSON Schema 2020-12 wire contracts.
 2. **Bounded Context Composition & Scoping**: Prefer **explicit URI-addressed imports with namespace/context mapping** (like LinkML/JSON-LD prefixes + DDD Context Maps). Silent precedence shadowing hides collisions; require explicit aliasing (`import ... as ...` or explicit mapping) and emit an ambiguity `Diagnostic` on unaliased clashes.

@@ -1,9 +1,10 @@
-# RFC 0002: Domain Algebra
+# RFC: Domain Algebra
 
+- **Version**: 0.1.0
 - **Feature Name**: domain-algebra
 - **Status**: Draft
 - **Start Date**: 2026-12-11
-- **Related Specification**: [RFC 0001: Ubiquitous Language (UQL)](./0001-ubiquitous-language.md)
+- **Related Specification**: [Ubiquitous Language (UQL)](./ubiquitous-language.md)
 
 ---
 
@@ -30,7 +31,7 @@ Domain Algebra prevents these defects by construction: primitives do not exist i
 1. **Zero Primitives in Domain Core**: Raw serialization primitives (strings, integers, booleans, naked arrays, literal discriminators) never appear inside a Domain Algebra; every property references another domain type and every operation maps domain types to a domain type.
 2. **Make Illegal States Unrepresentable**: Empty collections, nullable shortcuts, and anonymous unions are forbidden; every valid state carries an explicit domain name.
 3. **Unidirectional Boundary Dependency**: A Representation Binding imports a Domain Algebra and attaches encodings externally; the Domain Algebra never imports or knows about transports, storage, or serialization formats.
-4. **Ubiquitous Language Alignment**: Every Atom, Product, Sum, Collection, Set, and Operation name belongs to the owning Bounded Context's Vocabulary ([RFC 0001](./0001-ubiquitous-language.md)), excluding programming jargon and transport suffixes.
+4. **Ubiquitous Language Alignment**: Every Atom, Product, Sum, Collection, Set, and Operation name belongs to the owning Bounded Context's Vocabulary ([Ubiquitous Language](./ubiquitous-language.md)), excluding programming jargon and transport suffixes.
 
 ---
 
@@ -84,5 +85,5 @@ A separate Representation Binding imports Library without modifying it, binds ea
 
 ## Related Documents
 
-- [RFC 0001: Ubiquitous Language (UQL)](./0001-ubiquitous-language.md) — Bounded Contexts, Vocabularies, Ordered References, Models, Lifecycles, and Statements.
+- [Ubiquitous Language (UQL)](./ubiquitous-language.md) — Bounded Contexts, Vocabularies, Ordered References, Models, Lifecycles, and Statements.
 - [Reference Implementation](../reference-implementation.md) — Concrete authoring profile, linter enforcement, and transport projection stack.

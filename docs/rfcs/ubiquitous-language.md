@@ -1,5 +1,6 @@
-# RFC 0001: Ubiquitous Language (UQL)
+# RFC: Ubiquitous Language (UQL)
 
+- **Version**: 0.2.0
 - **Feature Name**: ubiquitous-language (UQL)
 - **Status**: Draft
 - **Start Date**: 2026-11-21
@@ -9,7 +10,7 @@
 
 ## Summary
 
-Ubiquitous Language (UQL) is a modeling and language specification that unifies context-scoped vocabularies, ordered academic-style references, typed structural models, finite state lifecycles, and falsifiable declarative statements under one verifiable semantic foundation. Concrete interchange formats, prose linters, and constraint evaluators live outside this specification in the [Reference Implementation](../reference-implementation.md). Primitive-free algebraic domain type modeling is specified separately in [RFC 0002: Domain Algebra](./0002-domain-algebra.md).
+Ubiquitous Language (UQL) is a modeling and language specification that unifies context-scoped vocabularies, ordered academic-style references, typed structural models, finite state lifecycles, and falsifiable declarative statements under one verifiable semantic foundation. Concrete interchange formats, prose linters, and constraint evaluators live outside this specification in the [Reference Implementation](../reference-implementation.md). Primitive-free algebraic domain type modeling is specified separately in [Domain Algebra](./domain-algebra.md).
 
 ---
 
@@ -136,7 +137,7 @@ Implementations declare conformance incrementally across four levels:
 1. **Level 1 — Prose & Lexical Hygiene**: Verifies Prose fields against the active ordered References and Vocabulary (surface forms, case-sensitive markers, forbidden synonyms, inline-URL and verbatim-quote separation, editorial clarity) while skipping literal code spans and headings.
 2. **Level 2 — Structural, Taxonomic & Referential Integrity**: Validates Bounded Context structure, resolves ordered References and precedence overrides, checks open and closed Enumeration membership, enforces subtype and disjointness axioms, verifies cross-layer Realization links, and detects duplicate Reference labels, duplicate surface forms, or circular definitions (Diagnostic).
 3. **Level 3 — Transitive Graph, Lifecycle & Consistency Verification**: Evaluates recursive and transitive Relation invariants with concrete witness paths, verifies Lifecycle traces against permitted transitions and terminal states, and optionally checks Statement sets for design-time contradiction or unreachable lifecycle states.
-4. **Level 4 — Downstream Artifact Grounding**: Connects a Bounded Context's Concepts and Statements to external domain type models (such as [RFC 0002](./0002-domain-algebra.md)) and delegates technology-specific code checks to dedicated static analyzers.
+4. **Level 4 — Downstream Artifact Grounding**: Connects a Bounded Context's Concepts and Statements to external domain type models (such as [Domain Algebra](./domain-algebra.md)) and delegates technology-specific code checks to dedicated static analyzers.
 
 ---
 
@@ -144,7 +145,7 @@ Implementations declare conformance incrementally across four levels:
 
 - Unrestricted open-world natural-language understanding or free-form literary analysis.
 - Unbounded first-order theorem proving.
-- Domain type-system design, transport schema serialization, or code generation (addressed separately in [RFC 0002](./0002-domain-algebra.md)).
+- Domain type-system design, transport schema serialization, or code generation (addressed separately in [Domain Algebra](./domain-algebra.md)).
 - Runtime application execution or replacing technology-specific static code analyzers.
 
 ---
@@ -159,5 +160,5 @@ Implementations declare conformance incrementally across four levels:
 
 ## Related Documents
 
-- [RFC 0002: Domain Algebra](./0002-domain-algebra.md) — Primitive-free algebraic domain modeling and external Representation Bindings.
+- [Domain Algebra](./domain-algebra.md) — Primitive-free algebraic domain modeling and external Representation Bindings.
 - [Reference Implementation](../reference-implementation.md) — Concrete specifications, interchange bindings, empirical research, and tooling stack implementing UQL and Domain Algebra.

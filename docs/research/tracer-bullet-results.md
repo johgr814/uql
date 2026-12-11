@@ -1,8 +1,9 @@
-# Research 0002: Tracer-Bullet Benchmark Results (Options A, B, C & TypeSpec)
+# Tracer-Bullet Benchmark Results (Options A, B, C & TypeSpec)
 
-- **Related RFC**: [RFC 0001: Ubiquitous Language (`uql`)](../rfcs/0001-ubiquitous-language.md)
-- **Prior Research**: [Research 0001: Prior Art & Trade-Off Analysis](./0001-prior-art-and-tradeoffs.md)
-- **Executable Spike**: [spikes/0001-option-comparison/](../../spikes/0001-option-comparison/)
+- **Version**: 0.1.0
+- **Related RFC**: [Ubiquitous Language (UQL)](../rfcs/ubiquitous-language.md)
+- **Prior Research**: [Prior Art & Trade-Off Analysis](./prior-art-and-tradeoffs.md)
+- **Executable Spike**: [spikes/option-comparison/](../../spikes/option-comparison/)
 - **Date**: 2026-12-10
 
 ---
@@ -11,16 +12,16 @@
 
 All candidate stacks were tested live (Node.js `v24.22.0`, Python `3.15.2`) against three real-world slices modeled directly from `thruput-io/agents`, `thruput-io/agents#19`, and `schemas/domains/contract`:
 
-1. **Slice 1 — Bounded Context Imports & Disjointness** ([governance.yaml](../../spikes/0001-option-comparison/data/governance.yaml) + [pr-review.yaml](../../spikes/0001-option-comparison/data/pr-review.yaml))
+1. **Slice 1 — Bounded Context Imports & Disjointness** ([governance.yaml](../../spikes/option-comparison/data/governance.yaml) + [pr-review.yaml](../../spikes/option-comparison/data/pr-review.yaml))
    - `pr-review` imports `governance` via URI alias `gov` (no glossary copy-paste).
    - `Reviewer subClassOf gov:Developer`, `gov:EndUser subClassOf gov:User`, `Developer disjointWith User`.
    - Negative test: `bob-conflict` typed as `[Reviewer, gov:EndUser]` must trigger a cross-context inferred disjointness violation.
    - Lexical test: prose `"Avoid compatibility branches for environments where the tool does not run."` must resolve inflected terms without `[[Bracket]]es` syntax.
-2. **Slice 2 — Metamodel vs. Data Vocabulary, Realization & Transitive Closure** ([architecture-valid.yaml](../../spikes/0001-option-comparison/data/architecture-valid.yaml) + [architecture-broken.yaml](../../spikes/0001-option-comparison/data/architecture-broken.yaml))
+2. **Slice 2 — Metamodel vs. Data Vocabulary, Realization & Transitive Closure** ([architecture-valid.yaml](../../spikes/option-comparison/data/architecture-valid.yaml) + [architecture-broken.yaml](../../spikes/option-comparison/data/architecture-broken.yaml))
    - Company `Horizon` taxonomy (`tactical`, `strategic`, `business-facts`, `already-present`) defined as **context data**, not a hardcoded schema enum.
    - Positive test: valid topology passes with zero violations.
    - Negative tests: (a) 2-hop transitive violation `sol-dealer-portal -> svc-bridge -> sol-claims-app`, (b) orphan realization `svc-orphan -> comp-does-not-exist`, (c) invalid horizon `"imaginary-horizon"`.
-3. **Slice 3 — Domain Lifecycle, Cross-Context Identity & Wire Projection** ([contract-domain.yaml](../../spikes/0001-option-comparison/data/contract-domain.yaml) + [sibling-contexts.yaml](../../spikes/0001-option-comparison/data/sibling-contexts.yaml) + [contract.tsp](../../spikes/0001-option-comparison/wire-typespec/contract.tsp))
+3. **Slice 3 — Domain Lifecycle, Cross-Context Identity & Wire Projection** ([contract-domain.yaml](../../spikes/option-comparison/data/contract-domain.yaml) + [sibling-contexts.yaml](../../spikes/option-comparison/data/sibling-contexts.yaml) + [contract.tsp](../../spikes/option-comparison/wire-typespec/contract.tsp))
    - `Contract` references `policy:PolicyId`, `vehicle:Vin`, `dealer:DealerNumber` (valid) and `missingCtx:GhostId` (invalid diagnostic).
    - Valid lifecycle trace (`Pending -> Active -> Suspended -> Active -> Cancelled`) passes; illegal transition (`Cancelled --ContractReinstated--> Active`) triggers a violation.
    - Single `Contract` wire model compiles to **both** OpenAPI 3.1 (REST) and JSON Schema 2020-12 (Kafka events).
@@ -61,7 +62,7 @@ All candidate stacks were tested live (Node.js `v24.22.0`, Python `3.15.2`) agai
 
 ---
 
-## 4. Recommended Direction for RFC 0001 (v0.3)
+## 4. Recommended Direction for UQL (v0.2)
 
 The spike points cleanly to a **layered, Node-native, zero-RDF-authoring architecture** that combines the best properties of **Option C**, **Option B**, and **TypeSpec** while rejecting Option A's Python/LinkML weight:
 

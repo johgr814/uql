@@ -1,21 +1,22 @@
 # Reference Implementation & Tooling Bindings
 
+- **Version**: 0.1.0
 - **Implements**:
-  - **Part A — UQL**: [RFC 0001: Ubiquitous Language (UQL)](./rfcs/0001-ubiquitous-language.md)
-  - **Part B — Domain Algebra (Optional)**: [RFC 0002: Domain Algebra](./rfcs/0002-domain-algebra.md)
+  - **Part A — UQL**: [Ubiquitous Language (UQL)](./rfcs/ubiquitous-language.md)
+  - **Part B — Domain Algebra (Optional)**: [Domain Algebra](./rfcs/domain-algebra.md)
 - **Status**: Draft
 - **Date**: 2026-12-11
-- **Empirical Basis**: [Research 0001](./research/0001-prior-art-and-tradeoffs.md) · [Research 0002](./research/0002-tracer-bullet-results.md) · [Research 0003](./research/0003-prose-linting-vale-vs-remark.md)
+- **Empirical Basis**: [Prior Art & Trade-Offs](./research/prior-art-and-tradeoffs.md) · [Tracer-Bullet Results](./research/tracer-bullet-results.md) · [Prose Linting Evaluation](./research/prose-linting-vale-vs-remark.md)
 
 ---
 
 ## Purpose
 
-This document binds the abstract specifications in [RFC 0001](./rfcs/0001-ubiquitous-language.md) and [RFC 0002](./rfcs/0002-domain-algebra.md) to concrete published standards, authoring formats, and tooling. Keeping UQL (Part A) and Domain Algebra (Part B) cleanly separated lets teams adopt UQL for vocabularies, governance, architecture modeling, and prose linting without adopting TypeSpec or Domain Algebra code projections.
+This document binds the abstract specifications in [Ubiquitous Language (UQL)](./rfcs/ubiquitous-language.md) and [Domain Algebra](./rfcs/domain-algebra.md) to concrete published standards, authoring formats, and tooling. Keeping UQL (Part A) and Domain Algebra (Part B) cleanly separated lets teams adopt UQL for vocabularies, governance, architecture modeling, and prose linting without adopting TypeSpec or Domain Algebra code projections.
 
 ---
 
-## Part A: UQL Reference Stack (RFC 0001)
+## Part A: UQL Reference Stack
 
 ```text
 +-----------------------------------------------------------------------+
@@ -49,7 +50,7 @@ This document binds the abstract specifications in [RFC 0001](./rfcs/0001-ubiqui
 
 - **Format**: Bounded Context vocabularies, governance taxonomies, architecture topologies, and Lifecycles are authored in YAML or JSON and validated by a minimal published JSON Schema 2020-12 metamodel (`@sourcemeta/jsonschema` or `ajv` Draft 2020-12).
 - **Data-Driven Taxonomies**: Domain-specific Enumeration values (open or closed) live inside `vocabulary.concepts` as context data rather than hardcoded JSON Schema `enum` arrays.
-- **Reference prototype**: [uql-core.schema.json](../spikes/0001-option-comparison/schemas/uql-core.schema.json).
+- **Reference prototype**: [uql-core.schema.json](../spikes/option-comparison/schemas/uql-core.schema.json).
 
 ### A.2 Level 1: Ordered Prose References & Linting — CommonMark + Vale
 
@@ -87,8 +88,8 @@ Order inside `## References` is semantically meaningful, matching import blocks 
   - **Case-sensitive split**: All-caps markers and acronyms (`caseSensitive: true`) compile to `ignorecase: false` rules so ordinary lowercase words do not trigger false positives.
   - **Heading & code-span hygiene**: Terminology rules set `scope: ~heading` to eliminate heading false positives; Vale natively ignores inline code and fenced code blocks.
   - **Editorial & level-specific rules**: Built-in `existence` rules enforce hedging bans, inline-URL bans outside `## References`, and declarative present-tense discipline per document level.
-- **YAML Prose Adapter**: Prose stored inside YAML fields (`body`, `specification`, `smells`, etc.) projects deterministically to Markdown for Vale linting (~24 ms for ~370 entries in [Research 0003](./research/0003-prose-linting-vale-vs-remark.md)).
-- **Reference prototype**: [run-vale.mjs](../spikes/0002-prose-linters/run-vale.mjs).
+- **YAML Prose Adapter**: Prose stored inside YAML fields (`body`, `specification`, `smells`, etc.) projects deterministically to Markdown for Vale linting (~24 ms for ~370 entries in [Prose Linting Evaluation](./research/prose-linting-vale-vs-remark.md)).
+- **Reference prototype**: [run-vale.mjs](../spikes/prose-linters/run-vale.mjs).
 
 ### A.3 Level 2–3: Standard Graph Interchange — JSON-LD 1.1 + W3C SHACL Core
 
@@ -98,8 +99,8 @@ Order inside `## References` is semantically meaningful, matching import blocks 
   - Cross-layer realization integrity (`sh:path uql:realizes; sh:minCount 1; sh:class ...`).
   - Data-driven closed vocabulary membership (`sh:class` over context-declared enumeration members).
   - Transitive graph invariants via `sh:oneOrMorePath`.
-- **Node.js Runtime**: Executed via `jsonld`, `n3`, and `rdf-validate-shacl` (~50 ms across benchmark suites in [Research 0002](./research/0002-tracer-bullet-results.md)).
-- **Reference prototype**: [shapes.ttl](../spikes/0001-option-comparison/option-c-jsonld-shacl/shapes.ttl) and [verify.mjs](../spikes/0001-option-comparison/option-c-jsonld-shacl/verify.mjs).
+- **Node.js Runtime**: Executed via `jsonld`, `n3`, and `rdf-validate-shacl` (~50 ms across benchmark suites in [Tracer-Bullet Results](./research/tracer-bullet-results.md)).
+- **Reference prototype**: [shapes.ttl](../spikes/option-comparison/option-c-jsonld-shacl/shapes.ttl) and [verify.mjs](../spikes/option-comparison/option-c-jsonld-shacl/verify.mjs).
 
 ### A.4 Level 3: Witness Paths, Lifecycles & Glossary Graph — PTIME Datalog (+ Optional Alloy)
 
@@ -110,19 +111,19 @@ Pure SHACL Core reports violating endpoints without intermediate witness hops, a
   - Multi-argument Lifecycle trace verification and terminal-state protection.
   - Glossary graph diagnostics: duplicate surface-form collisions across singular and plural entries, self-referencing definitions, circular definition pairs, and cross-context duplication audits.
 - **Optional Design-Time Consistency (Alloy)**: Exporting UQL concepts, relations, lifecycles, and statements to Alloy (bounded relational SAT solving) provides decidable design-time contradiction and reachability checking without slowing routine PR CI.
-- **Reference prototype**: [datalog.mjs](../spikes/0001-option-comparison/option-b-datalog/datalog.mjs) and [verify.mjs](../spikes/0001-option-comparison/option-b-datalog/verify.mjs).
+- **Reference prototype**: [datalog.mjs](../spikes/option-comparison/option-b-datalog/datalog.mjs) and [verify.mjs](../spikes/option-comparison/option-b-datalog/verify.mjs).
 
 ---
 
-## Part B: Domain Algebra Reference Stack (RFC 0002, Optional)
+## Part B: Domain Algebra Reference Stack (Optional)
 
-Part B is independent of Part A's prose and graph-validation toolchain; teams adopting [RFC 0002](./rfcs/0002-domain-algebra.md) can bind a Bounded Context's Domain Algebra to TypeSpec while feeding its types and doc comments back into Part A's Vocabulary and Vale styles.
+Part B is independent of Part A's prose and graph-validation toolchain; teams adopting [Domain Algebra](./rfcs/domain-algebra.md) can bind a Bounded Context's Domain Algebra to TypeSpec while feeding its types and doc comments back into Part A's Vocabulary and Vale styles.
 
 ### B.1 Domain Algebra Authoring — Strict Primitive-Free TypeSpec Profile
 
 The Domain Algebra uses TypeSpec (`@typespec/compiler`) restricted to a strict primitive-free profile (no `@typespec/http`, no serialization discriminators, no built-in primitives):
 
-| RFC 0002 Construct | TypeSpec Representation |
+| Domain Algebra Construct | TypeSpec Representation |
 |---|---|
 | **Bounded Context** | `namespace` + cross-file `import` |
 | **Atom** (opaque leaf) | Bare opaque scalar: `scalar LoanId;` (no `extends string`) |
@@ -164,10 +165,10 @@ From this concrete binding layer, emitters project downstream targets while keep
 
 | Candidate | Reason for Rejection in Reference Stack |
 |---|---|
-| **SMT-LIB (general FOL)** | Undecidable with quantifiers; high encoding cost; poor counterexample mapping to domain models ([Research 0001](./research/0001-prior-art-and-tradeoffs.md)). |
-| **LinkML** | Pulls in ~80+ Python packages (Sphinx, SQLAlchemy, antlr4, pyoxigraph), emits OWL global-property warnings on reused slot names, and still requires custom SHACL/Datalog for transitive and lifecycle rules ([Research 0002](./research/0002-tracer-bullet-results.md)). |
-| **CUE** | Acyclic lattice evaluator cannot express general transitive closure over arbitrary graphs and maps JSON Schema 2020-12 `$dynamicRef` lossily ([Research 0001](./research/0001-prior-art-and-tradeoffs.md)). |
-| **Pure CNLs (ACE, SBVR, GF) as primary syntax** | High authoring friction and strict parser rejection stalled developer adoption; replaced by structured modeling + Vale + deterministic prose projection ([Research 0001](./research/0001-prior-art-and-tradeoffs.md)). |
+| **SMT-LIB (general FOL)** | Undecidable with quantifiers; high encoding cost; poor counterexample mapping to domain models ([Prior Art & Trade-Offs](./research/prior-art-and-tradeoffs.md)). |
+| **LinkML** | Pulls in ~80+ Python packages (Sphinx, SQLAlchemy, antlr4, pyoxigraph), emits OWL global-property warnings on reused slot names, and still requires custom SHACL/Datalog for transitive and lifecycle rules ([Tracer-Bullet Results](./research/tracer-bullet-results.md)). |
+| **CUE** | Acyclic lattice evaluator cannot express general transitive closure over arbitrary graphs and maps JSON Schema 2020-12 `$dynamicRef` lossily ([Prior Art & Trade-Offs](./research/prior-art-and-tradeoffs.md)). |
+| **Pure CNLs (ACE, SBVR, GF) as primary syntax** | High authoring friction and strict parser rejection stalled developer adoption; replaced by structured modeling + Vale + deterministic prose projection ([Prior Art & Trade-Offs](./research/prior-art-and-tradeoffs.md)). |
 | **Unrestricted TypeSpec inside Domain Core** | Using raw primitives (`string`, `int32`), string-literal discriminators, and `@route` inside domain files leaks transport concerns upward; replaced in Part B by the strict primitive-free TypeSpec profile + external `@@` Representation Bindings. |
 | **KerML / SysML v2 & Context Mapper (CML)** | Conceptual patterns (Definition vs. Usage, DDD Context Maps) are adopted; heavyweight MBSE/JVM toolchains are rejected. |
 

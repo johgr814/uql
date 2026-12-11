@@ -1,8 +1,9 @@
-# Research 0003: Prose Linting — Vale vs. `remark` on Live Rule Corpus
+# Prose Linting: Vale vs. `remark` on Live Rule Corpus
 
-- **Related RFC**: [RFC 0001: Ubiquitous Language (`uql`)](../rfcs/0001-ubiquitous-language.md)
-- **Prior Research**: [Research 0001](./0001-prior-art-and-tradeoffs.md), [Research 0002](./0002-tracer-bullet-results.md)
-- **Executable Spike**: [spikes/0002-prose-linters/](../../spikes/0002-prose-linters/)
+- **Version**: 0.1.0
+- **Related RFC**: [Ubiquitous Language (UQL)](../rfcs/ubiquitous-language.md)
+- **Prior Research**: [Prior Art & Trade-Off Analysis](./prior-art-and-tradeoffs.md), [Tracer-Bullet Benchmark Results](./tracer-bullet-results.md)
+- **Executable Spike**: [spikes/prose-linters/](../../spikes/prose-linters/)
 - **Decision**: **Adopt Vale** for Level 1 prose linting (generated from `Vocabulary`), keeping graph/cycle/context checks in Level 2–3 structural verification.
 - **Date**: 2026-12-10
 
