@@ -19,8 +19,8 @@ This document binds the abstract layers and Conformance Levels of [RFC 0001](./r
 +-----------------------------------------------------------------------+
 |  Authoring & Concrete Representation Bindings                         |
 |  - Domain Algebra: Strict primitive-free TypeSpec profile (.tsp)      |
-|    with bare opaque scalars, model-only unions/products, Collection,  |
-|    pure Model -> Model ops, and primitive-ban linter rule             |
+|    with bare opaque scalars, model-only unions/products, Collection/  |
+|    Set, pure Model -> Model ops, and primitive-ban linter rule        |
 |  - Representation Binding: Concrete .tsp importing the Domain Algebra |
 |    via @@ augment decorators to bind Atom encodings & project         |
 |    OpenAPI 3.1, JSON Schema 2020-12, and encapsulated code skeletons  |
@@ -60,13 +60,14 @@ The Domain Algebra uses TypeSpec (`@typespec/compiler`) restricted to a **strict
 | **Atom** (opaque leaf) | Bare opaque scalar: `scalar AccountId;` (no `extends string`) |
 | **Product** | `model` whose fields reference only Atoms, Products, Sums, or Collections |
 | **Sum** (`closed` / `open`) | `@closed union` / `@open union` over domain types (zero string-literal discriminators) |
-| **Collection** | Intrinsically non-empty (`minItems: 1` on wire projection; no `@nonEmpty` decorator needed), encapsulated either as a dedicated named type (`model CoverageLimits is Collection<CoverageLimit>;`) or as an encapsulated member of a named composite `model` (`model WorkOrder { jobs: Collection<Job>; schedule: Schedule; }`); only the named container (`CoverageLimits` or `WorkOrder`) appears in `op` and `union` signatures (ordering is expressed as an `op`, not a Collection decorator) |
+| **Collection** | Intrinsically non-empty multiset (`minItems: 1` on wire projection; duplicates permitted), encapsulated either as a dedicated named type (`model OrderLines is Collection<OrderLine>;`) or as an encapsulated member of a named composite `model` (`model WorkOrder { jobs: Collection<Job>; schedule: Schedule; }`); only the named container appears in `op` and `union` signatures |
+| **Set** | Intrinsically non-empty distinct container (`minItems: 1`, `uniqueItems: true` on wire projection; distinct in type from `Collection<T>` so transforms such as `Collection<T> -> Set<T>` are type-checked), encapsulated either as a dedicated named type (`model CoverageLimits is Set<CoverageLimit>;`) or as an encapsulated member of a named composite `model`; only the named container appears in `op` and `union` signatures (ordering remains an `op`, not a container type) |
 | **Operation** | Pure signature: `op evaluate(details: AccountDetails, asOf: EvaluationDate): Account;` |
 
 **Compile-Time Domain Algebra Enforcement**: A TypeSpec linter rule (`defineLinter`) inspects every `model`, `union`, `scalar`, and `op` inside domain namespaces and emits a Diagnostic error whenever:
 - A built-in primitive (`string`, `int32`, `boolean`, `utcDateTime`, raw `T[]`, or literal type) appears.
 - An unnamed `union` or anonymous optionality (`T | null`, `T?`, `Optional<T>`) appears anywhere — every alternative outcome (including found vs. absent) is bound to a named domain type `Y`.
-- An unencapsulated `Collection<T>` appears directly in an `op` parameter/return, a `union` variant, or nested inside another `Collection<...>` — `Collection<T>` is intrinsically non-empty (absence of elements is modeled as an explicit named variant in a closed `union`) and is permitted strictly when wrapped as a dedicated named `model Y is Collection<T>;` or encapsulated as a member of a named composite `model` (such as `WorkOrder` holding `jobs: Collection<Job>` alongside sibling domain members), with only the named container referenced forward.
+- An unencapsulated `Collection<T>` or `Set<T>` appears directly in an `op` parameter/return, a `union` variant, or nested inside another container — both `Collection<T>` (duplicates permitted) and `Set<T>` (elements distinct, distinct in type from `Collection<T>`) are intrinsically non-empty (absence of elements is modeled as an explicit named variant in a closed `union`) and are permitted strictly when wrapped as a dedicated named `model Y is Collection<T>;` / `model Y is Set<T>;` or encapsulated as a member of a named composite `model` (such as `WorkOrder` holding `jobs: Collection<Job>` alongside sibling domain members), with only the named container referenced forward.
 - An unbounded open sequence (`Stream<T>`) appears inside a Domain Algebra whose Bounded Context does not explicitly declare a stream-management domain (and even within stream-management domains, `Stream<T>` stays encapsulated inside a named container); otherwise streaming, pagination, and batching belong strictly in Representation Bindings.
 
 This gives instant IDE diagnostics and enforces primitive-free encapsulation, named container wrapping, and transport isolation by construction.
