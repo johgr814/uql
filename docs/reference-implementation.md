@@ -1,11 +1,11 @@
 # Reference Implementation & Tooling Bindings
 
-- **Version**: 0.1.0
+- **Version**: 0.2.0
 - **Implements**:
-  - **Part A — UQL**: [Ubiquitous Language (UQL)](./rfcs/ubiquitous-language.md)
-  - **Part B — Domain Algebra (Optional)**: [Domain Algebra](./rfcs/domain-algebra.md)
+  - **Part A — UQL**: [Ubiquitous Language (UQL)](./rfcs/ubiquitous-language.md) (v0.3.0)
+  - **Part B — Domain Algebra (Optional)**: [Domain Algebra](./rfcs/domain-algebra.md) (v0.1.0)
 - **Status**: Draft
-- **Date**: 2026-12-11
+- **Date**: 2026-12-13
 - **Empirical Basis**: [Prior Art & Trade-Offs](./research/prior-art-and-tradeoffs.md) · [Tracer-Bullet Results](./research/tracer-bullet-results.md) · [Prose Linting Evaluation](./research/prose-linting-vale-vs-remark.md)
 
 ---
@@ -73,12 +73,12 @@ Every Ledger entry balances its Debit and Credit, as established in Summa de Ari
 [Glossary]: https://example.org/accounting/glossary.yaml
 ```
 
-Order inside `## References` is semantically meaningful, matching import blocks in programming languages:
+Order inside `## References` is semantically meaningful, implementing UQL v0.3.0's **transitive top-to-bottom Reference flattening** (pulling one context pulls all its transitive References depth-first with a visited-URI set):
 
-- **Precedence**: Entries resolve top-to-bottom. Placing `[Account]: <uri>` above `[Glossary]: <uri>` binds `Account` to that specific Concept without bracket markup in body sentences.
+- **Precedence**: Entries resolve top-to-bottom (local Concepts first, then References in declaration order). Placing `[Account]: <uri>` above `[Glossary]: <uri>` binds `Account` to that specific Concept without bracket markup in body sentences.
 - **Bracket-Free Aliasing**: Adding `[Interbank account]: <uri>` disambiguates a second context's Concept cleanly in plain prose.
-- **Quotes & Citations**: Verbatim quotes live strictly in the optional title string (`"..."`) of a Reference, allowing humans and agents to inspect source passages on demand without cluttering declarative prose.
-- **Ambiguity Diagnostics**: Duplicate Reference labels in `## References` or conflicting surface forms within the same Vocabulary emit a Diagnostic error.
+- **Quotes & Citations**: Verbatim quotes live strictly in the optional title string (`"..."`) of a Reference, allowing humans and agents to inspect source passages on demand without cluttering declarative prose (inline URLs or quotes emit `UQL-D07`).
+- **Diagnostics**: Missing targets emit `UQL-D01`, duplicate Reference labels emit `UQL-D02`, duplicate surface forms within the same Vocabulary emit `UQL-D03`, and delimiter-suffix workarounds emit `UQL-D08`.
 
 #### Prose Linting — Vale
 
@@ -94,11 +94,12 @@ Order inside `## References` is semantically meaningful, matching import blocks 
 ### A.3 Level 2–3: Standard Graph Interchange — JSON-LD 1.1 + W3C SHACL Core
 
 - **Graph Projection**: Each UQL metamodel ships a standard JSON-LD 1.1 `@context` mapping YAML/JSON structures directly to URI-addressed RDF triples (`@id`, `@type`, `rdfs:subClassOf`, `uql:realizes`, `uql:dependsOn`, `uql:referencesConcept`) — zero hand-authored RDF/Turtle required.
-- **Standard Constraint Interchange**: W3C SHACL Core expresses structural and graph invariants portably:
-  - Cross-context subtype propagation & disjointness (`sh:targetClass` + `sh:not [ sh:class ... ]`).
-  - Cross-layer realization integrity (`sh:path uql:realizes; sh:minCount 1; sh:class ...`).
-  - Data-driven closed vocabulary membership (`sh:class` over context-declared enumeration members).
-  - Transitive graph invariants via `sh:oneOrMorePath`.
+- **Standard Constraint Interchange**: W3C SHACL Core expresses UQL Statement Forms 1–5 portably:
+  - Form 1 (Taxonomy & closed Enumeration membership): `rdfs:subClassOf` + `sh:class` over context-declared enumeration members (`UQL-V02`).
+  - Form 2 (Disjointness): `sh:targetClass` + `sh:not [ sh:class ... ]` (`UQL-V01`).
+  - Form 3 (Existence / Realization): `sh:path uql:realizes; sh:minCount 1; sh:class ...` (`UQL-V03`).
+  - Form 4 (Direct & Transitive Prohibition): `sh:path [ sh:oneOrMorePath uql:dependsOn ]; sh:not [ sh:class ... ]` (`UQL-V04`).
+  - Form 5 (Cardinality): `sh:minCount` / `sh:maxCount` (`UQL-V05`).
 - **Node.js Runtime**: Executed via `jsonld`, `n3`, and `rdf-validate-shacl` (~50 ms across benchmark suites in [Tracer-Bullet Results](./research/tracer-bullet-results.md)).
 - **Reference prototype**: [shapes.ttl](../spikes/option-comparison/option-c-jsonld-shacl/shapes.ttl) and [verify.mjs](../spikes/option-comparison/option-c-jsonld-shacl/verify.mjs).
 
@@ -107,9 +108,9 @@ Order inside `## References` is semantically meaningful, matching import blocks 
 Pure SHACL Core reports violating endpoints without intermediate witness hops, and multi-argument (from, event, to) lifecycle checks require SPARQL extensions not executed by lightweight JS SHACL engines.
 
 - **Fast CI Engine (PTIME Datalog)**: A compact, function-free Horn-clause engine with stratified negation in Node/TS (~11 ms across benchmark suites) complements SHACL Core for:
-  - Exact multi-hop witness paths (A → B → C) on transitive violations.
-  - Multi-argument Lifecycle trace verification and terminal-state protection.
-  - Glossary graph diagnostics: duplicate surface-form collisions across singular and plural entries, self-referencing definitions, circular definition pairs, and cross-context duplication audits.
+  - Exact multi-hop witness paths `(e0, e1, …, ek)` on `UQL-V04` transitive violations.
+  - Statement Form 6 (Lifecycle trace verification and terminal-state protection: `UQL-D06`, `UQL-V06`).
+  - Glossary graph diagnostics: duplicate surface-form collisions (`UQL-D03`), self-referencing definitions (`UQL-D04`), and circular definition pairs (`UQL-D05`).
 - **Optional Design-Time Consistency (Alloy)**: Exporting UQL concepts, relations, lifecycles, and statements to Alloy (bounded relational SAT solving) provides decidable design-time contradiction and reachability checking without slowing routine PR CI.
 - **Reference prototype**: [datalog.mjs](../spikes/option-comparison/option-b-datalog/datalog.mjs) and [verify.mjs](../spikes/option-comparison/option-b-datalog/verify.mjs).
 
