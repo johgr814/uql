@@ -1,10 +1,10 @@
 # RFC: Ubiquitous Language (UQL)
 
-- **Version**: 0.3.0
+- **Version**: 0.4.0
 - **Feature Name**: ubiquitous-language (UQL)
 - **Status**: Draft
 - **Start Date**: 2026-11-21
-- **Last Updated**: 2026-12-13
+- **Last Updated**: 2026-12-14
 
 ---
 
@@ -55,6 +55,8 @@ Every concept in this specification carries one definition, explicit surface for
 | **Lifecycle** | Lifecycle, Lifecycles | Finite state machine | The declared states, terminal states, and permitted (from, event, to) transitions of a subject Concept. |
 | **Statement** | Statement, Statements | Decidable invariant | A falsifiable declarative constraint belonging to one of the six normative Statement forms quantified over Concepts, Relations, or Lifecycles in scope. |
 | **Prose** | Prose | — | Human-readable explanatory text grounded in a Vocabulary and verified for lexical and citation hygiene without serving as an executable logic syntax. |
+| **Source Form** | Source Form, Source UQL | Authoring artifact | Uncompiled UQL authored by humans and agents: ordered References declared in a document header paired with clean, delimiter-free body Prose. |
+| **Compiled Form** | Compiled Form, Compiled UQL | Derived attested artifact | Deterministic output produced by compiling Source Form against its flattened Reference scope when all applicable UQL checks pass with zero errors, binding every resolved surface span and citation in body Prose to an explicit navigable link and carrying a tamper-evident header attestation. |
 | **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A deterministic defect in a UQL artifact itself (codes UQL-D01 through UQL-D08). |
 | **Violation** | Violation, Violations | Disjoint from Diagnostic | A concrete counterexample demonstrating that a Model, Lifecycle trace, or bound artifact falsifies a Statement in scope (codes UQL-V01 through UQL-V06). |
 
@@ -126,17 +128,18 @@ Lookup Resolve(surface) scans Scope(C0) from index 0 to the end and returns the 
 - Placing an explicit conceptBinding (such as Account -> URI-A) above a broader contextImport (such as Glossary -> URI-B) binds Account to URI-A, while placing a distinct alias conceptBinding (such as Interbank account -> URI-C) binds that phrase to URI-C with zero inline brackets in body Prose.
 - Within any single Vocabulary, two distinct Concepts declaring the same normalized surface form (such as separate singular/plural duplicates or identical forms) emit UQL-D03.
 
-### 3. Maximal-Munch Prose Grounding (Level 1)
+### 3. Maximal-Munch Prose Grounding and Compilation (Level 1)
 
-Given a Prose block outside headings and literal code spans:
+UQL separates **Source Form** (delimiter-free authoring) from **Compiled Form** (explicitly linked reading projection). Given a Source Form Prose block outside headings and literal code spans:
 
-1. Reject any inline external URL or inline verbatim quote outside the References block (UQL-D07) and any delimiter-suffix workaround such as attaching plural suffixes outside citation brackets (UQL-D08).
+1. Reject any inline external URL, inline verbatim quote outside References (UQL-D07), or inline bracket/delimiter-suffix workaround (UQL-D08).
 2. Collect all in-scope surface forms from Scope(C0) and Citation labels, ordered by descending character length (ties broken by Scope(C0) precedence order).
 3. Scan Prose left-to-right at word boundaries:
    - For forms with caseSensitive = true, require an exact-case match.
    - For forms with caseSensitive = false, match case-insensitively.
    - Upon matching a span, bind that span to the winning Concept or Citation and mark the span consumed so shorter sub-terms never match inside an already-matched longer phrase.
 4. Any explicit Reference label cited in Prose that does not exist in Scope(C0) or the Citation table emits UQL-D01.
+5. **All-or-None Compilation Projection**: Compilation is all-or-none: a Source Form compiles to Compiled Form only when all applicable UQL checks pass with zero errors. Compilation replaces each bound surface span with an explicit navigable link targeting the winning Concept or Citation URI while preserving the original inflected surface text verbatim (eliminating delimiter-suffix workarounds while giving readers clickable navigation to every definition), and attaches a deterministic header attestation (spec version, source identifier, and content digest) verifying that the compiled artifact passed UQL verification untouched. Source Form remains the single source of truth; Compiled Form is never hand-edited.
 
 ---
 
@@ -238,7 +241,7 @@ Any conformant implementation produces the following exact outcomes on these too
 
 ## Conformance Levels
 
-1. **Level 1 — Prose & Lexical Hygiene**: Implements Maximal-Munch Prose Grounding, Reference citation resolution, casing rules, and Diagnostics UQL-D01, UQL-D07, UQL-D08.
+1. **Level 1 — Prose, Lexical Hygiene & Compilation**: Implements Maximal-Munch Prose Grounding, Reference citation resolution, casing rules, Diagnostics UQL-D01, UQL-D07, UQL-D08, and deterministic compilation from delimiter-free Source Form to linked Compiled Form.
 2. **Level 2 — Structural, Taxonomic & Referential Integrity**: Implements Transitive Reference Flattening, Top-to-Bottom Precedence, subtype closure, Diagnostics UQL-D01 through UQL-D06, and Violations UQL-V01, UQL-V02, UQL-V03, UQL-V05.
 3. **Level 3 — Transitive Graph, Lifecycle & Consistency Verification**: Implements Statement Forms 4 (transitive paths with exact witness traces) and 6 (Lifecycle trace checking), emitting UQL-V04 and UQL-V06, plus optional bounded-scope design-time consistency checking.
 4. **Level 4 — Downstream Artifact Grounding**: Connects a Bounded Context's Concepts and Statements to external domain type models (such as [Domain Algebra](./domain-algebra.md)) and delegates technology-specific code checks to dedicated static analyzers.

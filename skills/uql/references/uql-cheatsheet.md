@@ -1,4 +1,4 @@
-# UQL Quick Reference (v0.3.0)
+# UQL Quick Reference (v0.4.0)
 
 ## 1. The Six Normative Statement Forms
 
@@ -16,23 +16,23 @@
 | Code | Name | Meaning |
 |---|---|---|
 | `UQL-D01` | UnresolvedReference | Broken Reference target or undefined cited label |
-| `UQL-D02` | DuplicateReferenceLabel | Two entries in `## References` share a normalized label |
+| `UQL-D02` | DuplicateReferenceLabel | Two entries in frontmatter `references:` share a normalized label |
 | `UQL-D03` | DuplicateSurfaceForm | Two Concepts in one Vocabulary share a surface form |
 | `UQL-D04` | SelfReferencingDefinition | A Concept definition cites its own canonical id |
 | `UQL-D05` | CircularDefinition | Mutual definition cycle in a Vocabulary |
 | `UQL-D06` | InvalidLifecycleSpec | Transition uses undeclared state or leaves a terminal state |
-| `UQL-D07` | InlineCitationLeak | Inline external URL or long verbatim quote outside `## References` |
-| `UQL-D08` | DelimiterSuffixHack | `[[Term]]s` suffix hack or unnecessary `[[Term]]` bracket in prose |
+| `UQL-D07` | InlineCitationLeak | Inline external URL or long verbatim quote in body Prose |
+| `UQL-D08` | DelimiterSuffixHack | `[[Term]]` brackets or `[[Term]]s` suffix workaround in body Prose |
 
-## 3. Ordered `## References` Rules
+## 3. Ordered `references:` Precedence
 
-- **Top-to-bottom precedence**: Local Concepts first, then `## References` in declaration order (earlier overrides later).
-- **Transitive imports**: Pulling one Bounded Context transitively pulls all of its References (depth-first with visited-URI cycle termination).
-- **Bracket-free disambiguation**: Place `[Term]: <uri-1>` above `[Glossary]: <uri-2>`, and add `[Alias term]: <uri-2>` to disambiguate both contexts cleanly in plain prose.
+- **Top-to-bottom**: Local Concepts first, then `references:` in declaration order (earlier shadows later).
+- **Transitive**: Pulling one Bounded Context transitively pulls all of its References (depth-first with visited-URI cycle termination).
+- **Bracket-free disambiguation**: Place an explicit `Term: <uri-1>` above `Glossary: <uri-2>`, and add an alias `Other term: <uri-2>` to disambiguate both contexts cleanly in plain `.uql` prose.
 
-## 4. Before and After Transformation Example
+## 4. End-to-End Example (Scratch → Source `.uql` → Compiled `.md`)
 
-**Before (loose prose):**
+**Scratch input (loose prose):**
 
 ```markdown
 # Double-entry balance
@@ -42,17 +42,44 @@ Accounting is generally the measurement of financial information. Every ledger e
 - You should record both [[Debit Account]]s and [[Credit Account]]s on every transfer.
 ```
 
-**After (UQL):**
+**Source UQL (`double-entry.uql` — single source of truth, bracket-free body):**
 
 ```markdown
+---
+references:
+  - Summa de Arithmetica:
+      uri: https://example.org/pacioli-1494
+      quote: "Luca Pacioli: A person should not go to sleep at night until the debits equal the credits."
+  - Glossary: https://example.org/accounting/glossary.json
+---
+
 # Double-entry balance
 
 Every Ledger entry balances its Debit and Credit, as established in Summa de Arithmetica.
 
 - Every Transfer records a Debit Account and a Credit Account.
+```
 
-## References
+**Compiled UQL (`double-entry.md` — waterstamped header + Standard CommonMark shortcut reference links):**
 
+```markdown
+---
+uql: 0.4.0
+source: double-entry.uql
+sha256: <deterministic-sha256-of-compiled-body>
+---
+
+# Double-entry balance
+
+Every [Ledger] entry balances its [Debit] and [Credit], as established in [Summa de Arithmetica].
+
+- Every [Transfer] records a [Debit Account] and a [Credit Account].
+
+[Ledger]: https://example.org/accounting/concepts#Ledger
+[Debit]: https://example.org/accounting/concepts#Debit
+[Credit]: https://example.org/accounting/concepts#Credit
+[Transfer]: https://example.org/accounting/concepts#Transfer
+[Debit Account]: https://example.org/accounting/concepts#DebitAccount
+[Credit Account]: https://example.org/accounting/concepts#CreditAccount
 [Summa de Arithmetica]: https://example.org/pacioli-1494 "Luca Pacioli: A person should not go to sleep at night until the debits equal the credits."
-[Glossary]: https://example.org/accounting/glossary.json
 ```

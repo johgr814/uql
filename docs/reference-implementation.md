@@ -1,11 +1,11 @@
 # Reference Implementation & Tooling Bindings
 
-- **Version**: 0.2.0
+- **Version**: 0.3.0
 - **Implements**:
-  - **Part A — UQL**: [Ubiquitous Language (UQL)](./rfcs/ubiquitous-language.md) (v0.3.0)
+  - **Part A — UQL**: [Ubiquitous Language (UQL)](./rfcs/ubiquitous-language.md) (v0.4.0)
   - **Part B — Domain Algebra (Optional)**: [Domain Algebra](./rfcs/domain-algebra.md) (v0.1.0)
 - **Status**: Draft
-- **Date**: 2026-12-13
+- **Date**: 2026-12-14
 - **Empirical Basis**: [Prior Art & Trade-Offs](./research/prior-art-and-tradeoffs.md) · [Tracer-Bullet Results](./research/tracer-bullet-results.md) · [Prose Linting Evaluation](./research/prose-linting-vale-vs-remark.md)
 
 ---
@@ -23,8 +23,10 @@ This document binds the abstract specifications in [Ubiquitous Language (UQL)](.
 |  Authoring & Prose Layer                                              |
 |  - Governance / Architecture / Context Models: YAML/JSON +            |
 |    JSON Schema 2020-12                                                |
-|  - Prose References: CommonMark link reference definitions in         |
-|    ## References (ordered import precedence, overrides, & quotes)     |
+|  - Source UQL (.uql): YAML frontmatter ordered references +           |
+|    bracket-free Markdown body (single source of truth)                |
+|  - Compiled UQL (.md): Frontmatter waterstamp header (all-or-none) +  |
+|    Standard CommonMark shortcut reference links + bottom definitions  |
 |  - Level 1 Prose Linting: Vale (styles generated from ordered scope)  |
 +-----------------------------------------------------------------------+
                                   |
@@ -52,44 +54,80 @@ This document binds the abstract specifications in [Ubiquitous Language (UQL)](.
 - **Data-Driven Taxonomies**: Domain-specific Enumeration values (open or closed) live inside `vocabulary.concepts` as context data rather than hardcoded JSON Schema `enum` arrays.
 - **Reference prototype**: [uql-core.schema.json](../spikes/option-comparison/schemas/uql-core.schema.json).
 
-### A.2 Level 1: Ordered Prose References & Linting — CommonMark + Vale
+### A.2 Level 1: Source UQL (`.uql`) → Compiled UQL (`.md`) + Vale
 
-#### Academic-Style Ordered References (CommonMark Section 4.7)
+UQL separates **Source UQL** (`.uql`, bracket-free authoring) from **Compiled UQL** (`.md`, clickable Standard CommonMark reference links with a frontmatter waterstamp header):
 
-Prose documents keep inline URLs, verbatim quotes, and inline context brackets out of the body by placing all citations, Vocabulary imports, and Concept overrides in a trailing `## References` section using standard CommonMark link reference definitions (`[Label]: <URI> "Optional verbatim quote"`):
+#### 1. Source UQL (`.uql` — Single Source of Truth)
+
+Ordered References live in **YAML frontmatter** at the top of the `.uql` file (like `import` blocks in a programming language — natively ignored by Vale and directly schema-validatable). Body prose contains **zero** brackets (`[[...]]` / `[...]`), **zero** inline URLs, and **zero** inline verbatim quotes:
 
 ```markdown
+---
+references:
+  - Account: https://example.org/accounting/concepts#Account
+  - Interbank account: https://example.org/settlement/concepts#Account
+  - Glossary: https://example.org/accounting/glossary.json
+  - Summa de Arithmetica:
+      uri: https://example.org/pacioli-1494
+      quote: "Luca Pacioli: A person should not go to sleep at night until the debits equal the credits."
+---
+
 # Double-entry balance
 
 Every Ledger entry balances its Debit and Credit, as established in Summa de Arithmetica.
 
 - Every Transfer records a Debit Account and a Credit Account.
-
-## References
-
-[Summa de Arithmetica]: https://example.org/pacioli-1494 "Luca Pacioli: A person should not go to sleep at night until the debits equal the credits."
-[Account]: https://example.org/accounting/concepts#Account
-[Interbank account]: https://example.org/settlement/concepts#Account
-[Glossary]: https://example.org/accounting/glossary.yaml
 ```
 
-Order inside `## References` is semantically meaningful, implementing UQL v0.3.0's **transitive top-to-bottom Reference flattening** (pulling one context pulls all its transitive References depth-first with a visited-URI set):
+Order inside frontmatter `references:` implements UQL v0.4.0's **transitive top-to-bottom Reference flattening** (pulling one context pulls all its transitive References depth-first with a visited-URI set):
 
-- **Precedence**: Entries resolve top-to-bottom (local Concepts first, then References in declaration order). Placing `[Account]: <uri>` above `[Glossary]: <uri>` binds `Account` to that specific Concept without bracket markup in body sentences.
-- **Bracket-Free Aliasing**: Adding `[Interbank account]: <uri>` disambiguates a second context's Concept cleanly in plain prose.
-- **Quotes & Citations**: Verbatim quotes live strictly in the optional title string (`"..."`) of a Reference, allowing humans and agents to inspect source passages on demand without cluttering declarative prose (inline URLs or quotes emit `UQL-D07`).
-- **Diagnostics**: Missing targets emit `UQL-D01`, duplicate Reference labels emit `UQL-D02`, duplicate surface forms within the same Vocabulary emit `UQL-D03`, and delimiter-suffix workarounds emit `UQL-D08`.
+- **Precedence**: Local Concepts first, then `references:` top-to-bottom. Placing `Account: <uri>` above `Glossary: <uri>` overrides `Account` locally without brackets in the body.
+- **Bracket-Free Aliasing**: Adding `Interbank account: <uri>` disambiguates a second context's Concept cleanly in plain prose.
+- **Quotes & Citations**: Verbatim quotes live in `quote:` inside frontmatter so body prose stays declarative and concise (inline URLs or long quotes emit `UQL-D07`).
+- **Diagnostics**: Missing targets emit `UQL-D01`, duplicate Reference labels emit `UQL-D02`, duplicate surface forms within the same Vocabulary emit `UQL-D03`, and bracket/delimiter-suffix hacks emit `UQL-D08`.
 
-#### Prose Linting — Vale
+#### 2. Compiled UQL (`.md` — Derived Reading & Publishing Format)
+
+Compilation is **all-or-none**: only a `.uql` file passing all applicable UQL checks compiles to `.md`. The compiler performs maximal-munch surface-form matching (respecting `caseSensitive` and skipping headings and code spans) and emits **Compiled UQL** using:
+
+- **Frontmatter Header as Waterstamp**: The YAML frontmatter header itself (`uql`, `source`, `sha256` digest of the compiled body and link definitions — no partial conformance levels and no volatile timestamps) attests that the document passed all UQL checks untouched.
+- **Standard CommonMark Shortcut Reference Links**: Exact matches emit `[Term]`; inflected surface forms emit `[surface form][CanonicalId]` (e.g., `[compatibility branches][CompatibilityBranch]`), paired with deduplicated `[CanonicalId]: <URI> "Optional quote"` definitions at the bottom — natively clickable in GitHub, VS Code, VitePress, Jekyll, and any Markdown viewer without custom plugins:
+
+```markdown
+---
+uql: 0.4.0
+source: double-entry.uql
+sha256: <deterministic-sha256-of-compiled-body>
+---
+
+# Double-entry balance
+
+Every [Ledger] entry balances its [Debit] and [Credit], as established in [Summa de Arithmetica].
+
+- Every [Transfer] records a [Debit Account] and a [Credit Account].
+
+[Ledger]: https://example.org/accounting/concepts#Ledger
+[Debit]: https://example.org/accounting/concepts#Debit
+[Credit]: https://example.org/accounting/concepts#Credit
+[Transfer]: https://example.org/accounting/concepts#Transfer
+[Debit Account]: https://example.org/accounting/concepts#DebitAccount
+[Credit Account]: https://example.org/accounting/concepts#CreditAccount
+[Summa de Arithmetica]: https://example.org/pacioli-1494 "Luca Pacioli: A person should not go to sleep at night until the debits equal the credits."
+```
+
+Compiled `.md` is a generated artifact and is never hand-edited; any manual edit invalidates its `sha256` waterstamp.
+
+#### 3. Prose Linting — Vale
 
 - **Tool**: [Vale](https://vale.sh/) (single-binary prose linter with CI exit codes and IDE/LSP support).
-- **Generated Rules**: A build step reads each document's ordered `## References` to assemble the active Vocabulary in precedence order and compiles Vale style files (`UQL.*`):
-  - **Surface-form terminology**: Matches declared forms (singular, plural, multi-word phrases) and flags forbidden synonyms or delimiter-suffix workarounds.
+- **Generated Rules**: A build step reads each `.uql` document's ordered frontmatter `references:` to assemble the active Vocabulary in precedence order and compiles Vale style files (`UQL.*`):
+  - **Surface-form terminology**: Matches declared forms (singular, plural, multi-word phrases) and flags forbidden synonyms or bracket/delimiter-suffix workarounds.
   - **Case-sensitive split**: All-caps markers and acronyms (`caseSensitive: true`) compile to `ignorecase: false` rules so ordinary lowercase words do not trigger false positives.
-  - **Heading & code-span hygiene**: Terminology rules set `scope: ~heading` to eliminate heading false positives; Vale natively ignores inline code and fenced code blocks.
-  - **Editorial & level-specific rules**: Built-in `existence` rules enforce hedging bans, inline-URL bans outside `## References`, and declarative present-tense discipline per document level.
+  - **Heading & code-span hygiene**: Terminology rules set `scope: ~heading` to eliminate heading false positives; Vale natively ignores YAML frontmatter, inline code, and fenced code blocks.
+  - **Editorial & level-specific rules**: Built-in `existence` rules enforce hedging bans, inline-URL bans, and declarative present-tense discipline per document level.
 - **YAML Prose Adapter**: Prose stored inside YAML fields (`body`, `specification`, `smells`, etc.) projects deterministically to Markdown for Vale linting (~24 ms for ~370 entries in [Prose Linting Evaluation](./research/prose-linting-vale-vs-remark.md)).
-- **Reference prototype**: [run-vale.mjs](../spikes/prose-linters/run-vale.mjs).
+- **Reference prototypes**: [skills/uql/SKILL.md](../skills/uql/SKILL.md) (agent skill instructions) and [run-vale.mjs](../spikes/prose-linters/run-vale.mjs).
 
 ### A.3 Level 2–3: Standard Graph Interchange — JSON-LD 1.1 + W3C SHACL Core
 
@@ -179,7 +217,7 @@ From this concrete binding layer, emitters project downstream targets while keep
 
 1. **Unified Rule Compilation (Part A)**: Define the compact YAML rule schema that compiles deterministically to both SHACL Core shapes and Datalog checks (avoiding hand-maintained duplicates).
 2. **YAML-to-Vale Source Mapping (Part A)**: Map Vale line/column diagnostics from projected Markdown back to originating YAML file paths, line numbers, and entry IDs.
-3. **Site Rendering & Anchor Injection (Part A)**: Build a deterministic HTML anchor-link pass driven by ordered `## References`, Vocabulary forms, and `caseSensitive` flags so rendered docs auto-link domain terms without bracket markup.
+3. **`.uql` → `.md` Compiler & Waterstamp Verifier (Part A)**: Build a deterministic compiler reading frontmatter `references:`, Vocabulary forms, and `caseSensitive` flags to emit `.md` with CommonMark shortcut reference links and frontmatter `sha256` waterstamps.
 4. **Alloy Exporter (Part A)**: Prototype bounded-scope Alloy export for design-time rule-contradiction and lifecycle reachability checks.
 5. **TypeSpec Wire-Projection & UQL Emitters (Part B)**: Build the `$onEmit` emitters merging a primitive-free Domain Algebra with `@@wire(...)` bindings into OpenAPI 3.1, JSON Schema 2020-12, encapsulated code skeletons, and Part A graph/Vale artifacts.
 
