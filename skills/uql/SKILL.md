@@ -1,62 +1,58 @@
 ---
 name: uql
 description: >-
-  Lints and transforms standard Markdown documents (such as README.md or ADRs)
-  in-place into waterstamped, clickable Ubiquitous Language (UQL) Markdown with
-  ordered frontmatter references and Standard CommonMark shortcut reference
-  links, without imposing new repository structure. Use when the user asks to
-  lint, check, transform, or compile a document into UQL.
+  Workflow and tool references for linting and transforming an existing Markdown
+  document (such as README.md or an ADR) into waterstamped, clickable Ubiquitous
+  Language (UQL) Markdown using a temporary .uql intermediate file. Use when the
+  user asks to lint, verify, transform, or compile a Markdown document into UQL.
 ---
 
-# UQL — Lint and Transform Markdown Documents
+# UQL Document Transformation Workflow
 
-Use [references/uql-cheatsheet.md](./references/uql-cheatsheet.md) for the six normative UQL Statement forms, Diagnostic and Violation codes (`UQL-D01`–`UQL-D08`, `UQL-V01`–`UQL-V06`), and an end-to-end example.
+Transform any existing Markdown document (`doc.md`) in-place into waterstamped, clickable UQL Markdown without altering repository layout. A temporary `.uql` file is used strictly as an intermediate working artifact and deleted once `doc.md` is compiled and stamped.
 
-## Single-File SSOT Model
+## Specifications and Tool References
 
-- **Persisted SSOT (`doc.md`)**: One normal Markdown file (`README.md`, `adr.md`, RFC, etc.) lives in the repository — zero extra folders or parallel source files. When valid, its YAML frontmatter header (`uql`, `sha256`, and ordered `references:`) **is** the all-or-none waterstamp, and its body uses Standard CommonMark shortcut reference links (`[Ledger]`, `[compatibility branches][CompatibilityBranch]`) with bottom `[Label]: <URI> "Optional quote"` definitions.
-- **Temporary Intermediate (`.uql`)**: Bracket-free UQL exists strictly as a temporary working representation while linting and transforming; discard it once the waterstamped `doc.md` is written.
-- **All-or-None Waterstamp**: A document receives the `uql` / `sha256` frontmatter header only when **all** applicable UQL checks pass with zero errors. Any later manual edit to `doc.md` makes `sha256` stale until re-verified and re-compiled.
+Consult the authoritative specifications directly rather than duplicating rules here:
 
-## Modes
-
-Determine whether the user wants to **lint** (read-only audit) or **transform** (rewrite and stamp `doc.md` in-place). If unclear, ask briefly before modifying files.
-
----
-
-## Mode 1: Lint
-
-Check `doc.md` against all UQL rules and report every issue with exact line number and code (`UQL-D01`–`UQL-D08`, `UQL-V01`–`UQL-V06`). If Vale is configured in the workspace, run it as part of the Level 1 prose pass.
-
-1. **Waterstamp Check** (when `uql:` and `sha256:` are present in frontmatter):
-   - Verify `sha256` matches the canonical digest of `references:` plus the compiled body and bottom link definitions. Flag any stale or hand-edited document that needs re-compilation.
-2. **Ordered References & Transitive Scope** (pulling one context pulls all its transitive References depth-first with cycle termination; top-to-bottom precedence):
-   - Flag unresolved local or Concept targets (`UQL-D01`).
-   - Flag duplicate normalized Reference labels in the same header (`UQL-D02`).
-   - Flag duplicate surface forms within the same Vocabulary (`UQL-D03`), self-referencing definitions (`UQL-D04`), and circular definitions (`UQL-D05`).
-3. **Body Prose Hygiene** (skipping headings, literal code spans, and valid compiled CommonMark shortcut reference links):
-   - Flag inline external URLs (`[text](https://...)` or bare URLs) and long inline verbatim quotes outside frontmatter `references:` / bottom link definitions (`UQL-D07`).
-   - Flag `[[Term]]` brackets, `[[Term]]s` delimiter-suffix workarounds (`UQL-D08`), and backticks wrapped around ordinary domain words.
-   - Flag vague hedges (`often`, `generally`, `usually`, `might`, `probably`) and modal imperatives (`must`, `should`, `shall`, `ought`) in declarative statements.
-   - Respect `caseSensitive: true` on all-caps markers and acronyms so ordinary lowercase words do not false-match.
-4. **Statements & Models** (when present):
-   - Verify all six normative Statement forms (Taxonomy/Enumeration, Disjointness, Existence/Realization, Direct/Transitive Prohibition with witness path, Cardinality, Lifecycle) and report any `UQL-V01`–`UQL-V06` counterexamples or `UQL-D06` invalid lifecycles.
+- **UQL Specification (v0.4.0)**: [docs/rfcs/ubiquitous-language.md](../../docs/rfcs/ubiquitous-language.md) — Core Vocabulary, ordered transitive Reference resolution, six normative Statement forms, and Diagnostic/Violation codes (`UQL-D01`–`UQL-D08`, `UQL-V01`–`UQL-V06`).
+- **Reference Implementation (v0.3.0)**: [docs/reference-implementation.md](../../docs/reference-implementation.md) — Concrete frontmatter, CommonMark shortcut reference links, Vale, JSON Schema 2020-12, JSON-LD/SHACL, and Datalog bindings.
+- **Level 1 Prose Linter**: [Vale](https://vale.sh/) (`vale`) — syntax-aware prose linter; run with generated `UQL.*` styles (`scope: ~heading`, `ignorecase: false` for `caseSensitive` markers/acronyms, hedging and modal-verb checks) against the temporary `.uql` file.
+- **Level 2 Structural Validation**: JSON Schema 2020-12 validator (`@sourcemeta/jsonschema` or `ajv`) for frontmatter `references:` and Vocabulary/Model schemas; `jsonld` + `rdf-validate-shacl` (W3C SHACL Core) for cross-context subtypes, disjointness, realization, and transitive graph shapes.
+- **Level 3 Witness & Lifecycle Verification**: PTIME Datalog engine (exact multi-hop witness paths, Lifecycle traces, and Vocabulary cycle/surface-form checks) and optional [Alloy](https://alloytools.org/) export for design-time consistency.
+- **Waterstamp Integrity**: `shasum -a 256` (or `sha256sum`) — computes and verifies the deterministic `sha256` digest stored in the compiled `doc.md` frontmatter header.
 
 ---
 
-## Mode 2: Transform & Compile (In-Place to Waterstamped `doc.md` SSOT)
+## Workflow A: Transform an Existing Document (`doc.md` → temporary `doc.uql` → `doc.md`)
 
-1. **Audit baseline**: Run Mode 1 lint on `doc.md` (whether an uncompiled scratch file or a previously compiled `.md` whose waterstamp is stale).
-2. **Normalize in temporary `.uql` form**:
-   - Strip any prior compiled CommonMark shortcut links and bottom link definitions so you work on clean bracket-free body prose.
-   - Preserve any existing frontmatter `references:` and move every inline external URL and verbatim quote from body prose into ordered frontmatter `references:`.
-   - Order `references:` top-to-bottom like programming-language imports: place explicit Concept overrides and alias bindings **above** broader Vocabulary imports so earlier entries shadow later ones without inline disambiguation brackets.
-   - Rewrite modal imperatives and vague hedges into falsifiable present-tense indicative truths; remove `[[Term]]` / `[[Term]]s` hacks and backticks around ordinary domain concepts (keep backticks strictly for genuine code literals); remove filler without dropping normative meaning.
-   - Express structural and behavioral invariants using the six normative Statement forms where applicable.
-   - List any new domain Concepts not yet defined in scope (noting `caseSensitive: true` for acronyms or uppercase markers) for user confirmation rather than inventing ungrounded terms silently.
-3. **All-or-None Verification Gate**: Verify the normalized intermediate form passes **all** UQL checks with zero `UQL-D*` errors and zero `UQL-V*` violations. Never stamp a failing document.
-4. **Emit Waterstamped `doc.md` SSOT (and discard temporary `.uql`)**:
-   - Flatten `references:` transitively depth-first (top-to-bottom precedence, visited-URI set) and perform maximal-munch word-boundary matching across body prose (skipping headings and literal code spans, honoring `caseSensitive`).
-   - Emit Standard CommonMark shortcut reference links: `[Term]` for exact matches and `[surface form][CanonicalId]` for inflected or multi-word forms, with deduplicated `[CanonicalId]: <URI> "Optional quote"` definitions at the bottom.
-   - Write the YAML frontmatter header containing `uql` (spec version), `sha256` (deterministic digest of `references:` + compiled body + link definitions, no volatile timestamps), and the preserved ordered `references:`.
-   - Write the result back to `doc.md` and remove any temporary `.uql` working artifact.
+1. **Stage temporary `.uql` intermediate**:
+   - Copy `doc.md` to a temporary sibling file `doc.uql` (never committed).
+   - If `doc.md` was previously compiled, strip `uql:` and `sha256:` from frontmatter, unwrap compiled CommonMark shortcut reference links (`[Term]` / `[surface][CanonicalId]`) back to plain surface text, and strip generated bottom link reference definitions while preserving frontmatter `references:`.
+2. **Extract and order frontmatter `references:`**:
+   - Move every inline external URL and verbatim quote from body prose into YAML frontmatter `references:` in `doc.uql`.
+   - Order `references:` top-to-bottom like programming-language imports (pulling one Bounded Context transitively pulls all its References): place explicit Concept overrides and alias bindings **above** broader Vocabulary imports so earlier entries shadow later ones without inline brackets.
+   - Confirm all relative targets resolve (`UQL-D01`) and no normalized Reference label repeats (`UQL-D02`).
+3. **Normalize body prose in `doc.uql`**:
+   - Rewrite modal imperatives and vague hedges into falsifiable present-tense indicative statements per the UQL RFC.
+   - Remove `[[Term]]` / `[[Term]]s` hacks (`UQL-D08`) and backticks around ordinary domain concepts (keep backticks strictly for genuine code literals).
+   - Express structural and behavioral invariants using the six normative UQL Statement forms where applicable.
+   - Surface any domain Concepts not defined in the resolved Vocabulary scope (flagging `caseSensitive: true` for acronyms or uppercase markers) for user confirmation rather than inventing ungrounded terms silently.
+4. **Verify all-or-none on `doc.uql`**:
+   - Run **Vale** against `doc.uql` (YAML frontmatter and code spans are ignored natively; `scope: ~heading` avoids heading false positives).
+   - Run Level 2–3 schema, Reference, SHACL, and Datalog checks whenever Vocabularies, Models, Statements, or Lifecycles are in scope.
+   - Fix all `UQL-D*` Diagnostics, `UQL-V*` Violations, and Vale errors in `doc.uql` until **every check passes with zero errors**. Never compile or stamp a failing intermediate.
+5. **Compile `doc.uql` → `doc.md` and waterstamp**:
+   - Flatten `references:` transitively depth-first (top-to-bottom precedence, visited-URI set) and match surface forms by maximal munch across body prose (skipping headings and literal code spans, honoring `caseSensitive`).
+   - Emit Standard CommonMark shortcut reference links: `[Term]` for exact canonical matches and `[surface form][CanonicalId]` for inflected or multi-word forms, with deduplicated `[CanonicalId]: <URI> "Optional quote"` definitions at the bottom.
+   - Compute the deterministic SHA-256 digest (`shasum -a 256`) over the normalized frontmatter `references:` plus compiled body and bottom link definitions (no volatile timestamps).
+   - Write the YAML frontmatter waterstamp header (`uql: 0.4.0`, `sha256: <digest>`, `references: [...]`) and compiled body back to `doc.md`.
+6. **Clean up temporary intermediate**:
+   - Delete `doc.uql` so waterstamped `doc.md` remains the sole Single Source of Truth in the repository.
+
+---
+
+## Workflow B: Lint / Verify an Existing Document (Read-Only)
+
+1. **Check waterstamp**: If `doc.md` has `uql:` and `sha256:` in frontmatter, recompute `shasum -a 256` over `references:` + compiled body + bottom link definitions; report if the waterstamp is missing or stale (edited since last compilation).
+2. **Verify against temporary `.uql`**: Stage an in-memory or temporary `doc.uql` (Workflow A Step 1), run **Vale** and applicable Level 2–3 checks, report exact line numbers and `UQL-D*` / `UQL-V*` codes without modifying `doc.md`, and remove the temporary `doc.uql`.
