@@ -10,7 +10,19 @@
 
 ## Summary
 
-Ubiquitous Language (UQL) is a modeling and language specification that unifies context-scoped vocabularies, ordered transitive references, typed structural models, finite state lifecycles, and six decidable declarative statement forms under one verifiable semantic foundation. Two independent conformant implementations given the same UQL inputs emit the same Diagnostics and Violations. Concrete serialization formats, prose linters, and constraint engines live outside this specification in the [Reference Implementation](../reference-implementation.md). Primitive-free algebraic domain type modeling is specified separately in [Domain Algebra](./domain-algebra.md).
+Ubiquitous Language (UQL) is a bounded, exact language specification for describing software, architecture, and software development. Every UQL artifact uses uniform Prose — written in simple present tense and active voice, free of freestanding adjectives and adverbs outside defined Concepts and Relations — grounded in a Bounded Context's scoped Vocabulary and composed via ordered transitive References. Concept definitions and document bodies obey the exact same Prose rules with no schematic distinction. UQL pairs this linguistic foundation with typed structural Models, finite state Lifecycles, and six decidable declarative Statement forms under one verifiable semantic foundation. Two independent conformant implementations given the same UQL inputs emit the same Diagnostics and Violations. Concrete serialization formats, prose linters, and constraint engines live outside this specification in the [Reference Implementation](../reference-implementation.md). Primitive-free algebraic domain type modeling is specified separately in [Domain Algebra](./domain-algebra.md).
+
+---
+
+## Objective
+
+A conformant UQL workflow satisfies five testable objectives:
+
+1. **Meaning Alignment**: Two independent readers (human or agent) extract the same domain meaning from an artifact, and every Concept in Prose resolves deterministically to one authoritative definition in scope.
+2. **Expressibility**: Authors express software, architecture, and software-development artifacts cleanly through Prose, Vocabularies, and Document Schemas without losing technical precision.
+3. **Domain Signal**: Every word in Prose carries a pinned Concept, a concrete verb or Relation, or a closed-class function word per [Universal Dependencies UPOS](https://universaldependencies.org/u/pos/) — eliminating filler, narrative padding, and unnamed inline lists standing in for missing Concepts.
+4. **Authoring and Navigation**: Authors write delimiter-free Prose in standard repository files without inline bracket hacks or manual styling, and readers follow navigable links from every Concept to its definition.
+5. **Scope and Drift Control**: Vocabularies start at Document scope and promote a Concept across Vocabulary Scopes only on reuse across multiple artifacts, while header attestation exposes any edit that bypasses verification.
 
 ---
 
@@ -28,12 +40,13 @@ UQL resolves these failures by specifying an exact abstract model, a determinist
 
 ## Design Bounds
 
-1. **Single Source of Truth**: Every Concept, Entity, Relation, Lifecycle, and Statement has one authoritative definition; prose views, diagrams, and linter rules are derived or verified projections.
-2. **Contract First**: Structural boundaries and cross-context References are explicit, machine-checkable contracts rather than informal conventions.
-3. **Shift Left**: Defects are caught at the earliest deterministic conformance level before downstream testing or manual review.
-4. **Reuse Before Invention**: Implementations adopt published standards and established tools wherever they satisfy a conformance level.
-5. **Decidability Over Ambition**: Every normative check in Levels 1 through 3 terminates deterministically over finite inputs; design-time consistency checking operates under bounded relational satisfiability rather than unbounded first-order theorem proving.
-6. **Separation of Concerns**: This specification stays independent of markup formats, serialization syntaxes, prose linters, constraint engines, and downstream type or transport models.
+1. **Closed Domain Expression**: Every concept-bearing noun and typed Relation in Prose resolves to a scoped Vocabulary or Reference (product or tool names outside the domain are omitted rather than left unlinked); all Prose — across headings, Concept definitions, and document bodies, with no heading exemption and no schematic distinction between a definition and a body — uses present tense and active voice (Tense=Pres, Voice=Act per [Universal Dependencies Features](https://universaldependencies.org/u/feat/)) with concrete verbs, zero freestanding adjectives or adverbs (ADJ, ADV) outside defined Concepts or Relations, and only closed-class function words per [Universal Dependencies UPOS](https://universaldependencies.org/u/pos/).
+2. **Single Source of Truth**: Every Concept, Entity, Relation, Lifecycle, and Statement has one authoritative definition; prose views, diagrams, and linter rules are derived or verified projections.
+3. **Contract First**: Structural boundaries and cross-context References are explicit, machine-checkable contracts rather than informal conventions.
+4. **Shift Left**: Defects are caught at the earliest deterministic conformance level before downstream testing or manual review.
+5. **Reuse Before Invention**: Implementations adopt published standards and established tools wherever they satisfy a conformance level.
+6. **Decidability Over Ambition**: Every normative check in Levels 1 through 3 terminates deterministically over finite inputs; design-time consistency checking operates under bounded relational satisfiability rather than unbounded first-order theorem proving.
+7. **Separation of Concerns**: This specification stays independent of markup formats, serialization syntaxes, prose linters, constraint engines, and downstream type or transport models.
 
 ---
 
@@ -43,23 +56,23 @@ Every concept in this specification carries one definition, explicit surface for
 
 | Concept | Surface Forms | Taxonomic / Lexical Properties | Definition |
 |---|---|---|---|
-| **Bounded Context** | Bounded Context, Bounded Contexts | — | A URI-addressed scope owning a Vocabulary, zero or more Models, Lifecycles, Statements, Prose blocks, and an ordered sequence of References. |
-| **Reference** | Reference, References | Ordered transitive scope binding | A binding from a label to a target URI and optional verbatim Prose quote, pointing to an imported Bounded Context, a specific Concept override or alias, or an external source; declaration order determines lookup precedence. |
-| **Vocabulary** | Vocabulary, Vocabularies | Scoped by Vocabulary Scope | The set of Concept definitions and typed Relation declarations owned by a Bounded Context, defaulting to Document scope and progressively externalized to wider scopes when reused. |
-| **Vocabulary Scope** | Vocabulary Scope, Vocabulary Scopes | closed Enumeration of Document, Corpus, Domain, Enterprise | The governance tier of a Vocabulary, ordered from narrowest to broadest precedence: Document, Corpus, Domain, and Enterprise (with external published standards referenced directly by URI). |
-| **Concept** | Concept, Concepts | Case-insensitive | A named domain category carrying one definition, surface forms matched case-insensitively, and optional subtype, disjointness, or enumeration constraints. |
-| **Enumeration** | Enumeration, Enumerations | closed or open | A set of named member categories belonging to a Concept; a closed Enumeration forbids unlisted members, whereas an open Enumeration permits extension. |
-| **Relation** | Relation, Relations | Typed domain & range | A directed association linking a source Concept to a target Concept. |
-| **Model** | Model, Models | — | A finite, typed graph of Entity instances and directed Relation edges expressed over the resolved scope of a Bounded Context. |
-| **Entity** | Entity, Entities | Typed by Concepts | A uniquely identified domain node typed by one or more Concepts. |
-| **Realization** | Realization, Realizations | Cross-layer Relation | A typed assertion that an Entity or Model at a concrete abstraction level implements or refines one at a higher abstraction level. |
-| **Lifecycle** | Lifecycle, Lifecycles | Finite state machine | The declared states, terminal states, and permitted (from, event, to) transitions of a subject Concept. |
-| **Statement** | Statement, Statements | Decidable invariant | A falsifiable declarative constraint belonging to one of the six normative Statement forms quantified over Concepts, Relations, or Lifecycles in scope. |
-| **Prose** | Prose | — | Human-readable explanatory text grounded in a Vocabulary and verified for lexical and reference hygiene without serving as an executable logic syntax. |
-| **Source Form** | Source Form, Source UQL | Transient intermediate | Uncompiled, delimiter-free Prose paired with ordered References, used as a temporary authoring or intermediate build artifact during transformation and verification and discarded once compiled. |
-| **Compiled Form** | Compiled Form, Compiled UQL | Single source of truth | The persisted, waterstamped output produced when all applicable UQL checks pass with zero errors, preserving ordered References and a tamper-evident header attestation alongside explicit navigable links in body Prose; any subsequent edit invalidates its attestation digest until re-verified and re-compiled. |
-| **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A deterministic defect in a UQL artifact itself (codes UQL-D01 through UQL-D04 and UQL-D06 through UQL-D08). |
-| **Violation** | Violation, Violations | Disjoint from Diagnostic | A concrete counterexample demonstrating that a Model, Lifecycle trace, or bound artifact falsifies a Statement in scope (codes UQL-V01 through UQL-V06). |
+| **Bounded Context** | Bounded Context, Bounded Contexts | — | A scope with a URI that owns a Vocabulary, a sequence of References, and any Models, Lifecycles, Statements, and Prose blocks in that scope. |
+| **Reference** | Reference, References | Ordered transitive scope binding | A binding from a label to a URI, with or without a Prose quote, that brings a Bounded Context, a Concept, or a source into scope in declaration order. |
+| **Vocabulary** | Vocabulary, Vocabularies | Scoped by Vocabulary Scope | A set of Concept definitions and Relation declarations that a Bounded Context owns within a Vocabulary Scope and promotes across scopes on reuse. |
+| **Vocabulary Scope** | Vocabulary Scope, Vocabulary Scopes | closed Enumeration of Document, Corpus, Domain, Enterprise | A tier that orders Vocabulary precedence from Document through Corpus and Domain to Enterprise, while standards outside the organization enter by URI. |
+| **Concept** | Concept, Concepts | Case-insensitive | A category in a Vocabulary that carries one definition in Prose, surface forms, and any subtype, disjointness, or Enumeration constraints. |
+| **Enumeration** | Enumeration, Enumerations | closed or open | A set of member Concepts belonging to a Concept; a closed Enumeration forbids members outside that set, and an open Enumeration permits extension. |
+| **Relation** | Relation, Relations | Typed domain & range | A link from a source Concept to a target Concept. |
+| **Model** | Model, Models | — | A graph of Entity instances and Relation edges over the scope of a Bounded Context. |
+| **Entity** | Entity, Entities | Typed by Concepts | A node with an identifier in a Model that belongs to one or more Concepts. |
+| **Realization** | Realization, Realizations | Cross-layer Relation | A Relation that links an Entity or Model at one abstraction layer to the Entity or Model it implements at another abstraction layer. |
+| **Lifecycle** | Lifecycle, Lifecycles | Finite state machine | A state machine for a Concept that declares states, terminal states, and transitions from state and event to state. |
+| **Statement** | Statement, Statements | Decidable invariant | A constraint in one of the six forms over Concepts, Relations, or Lifecycles in scope. |
+| **Prose** | Prose | Present tense, active voice, closed-class glue | Text used across headings, Concept definitions, and document bodies in present tense and active voice without adjectives or adverbs outside a Vocabulary, retaining closed-class function words per [Universal Dependencies UPOS](https://universaldependencies.org/u/pos/). |
+| **Source Form** | Source Form, Source UQL | Transient intermediate | Prose without link brackets paired with a sequence of References, serving as a build intermediate that a compiler discards after producing Compiled Form. |
+| **Compiled Form** | Compiled Form, Compiled UQL | Single source of truth | The output that a compiler writes when every check passes, holding References, a header digest, and links from every Concept in Prose to its definition; any edit breaks that digest until a compiler verifies the artifact. |
+| **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A defect in a UQL artifact under codes UQL-D01 through UQL-D04 and UQL-D06 through UQL-D08. |
+| **Violation** | Violation, Violations | Disjoint from Diagnostic | A counterexample where a Model or Lifecycle trace falsifies a Statement under codes UQL-V01 through UQL-V06. |
 
 ---
 
@@ -132,13 +145,13 @@ All matching is strictly case-insensitive (ASCII case-folding and whitespace nor
 
 ### 3. Maximal-Munch Prose Grounding and Compilation (Level 1)
 
-UQL separates **Source Form** (delimiter-free authoring) from **Compiled Form** (explicitly linked reading projection). Given a Source Form Prose block outside headings and literal code spans:
+UQL separates **Source Form** (delimiter-free authoring) from **Compiled Form** (explicitly linked reading projection). Given Source Form Prose (including headings, Concept definitions, and document bodies) outside literal code spans:
 
-1. Reject any inline external URL, inline verbatim quote outside References (UQL-D07), or inline bracket/delimiter-suffix workaround (UQL-D08).
+1. Verify uniform Prose discipline identically across headings, Concept definitions, and document bodies (no heading exemption and no descriptive-detail carve-out): present tense and active voice (Tense=Pres, Voice=Act per [Universal Dependencies Features](https://universaldependencies.org/u/feat/)) with concrete verbs, zero freestanding ADJ, ADV, INTJ, or X tokens outside defined Concepts or Relations while permitting closed-class function words per [Universal Dependencies UPOS](https://universaldependencies.org/u/pos/), every concept-bearing noun (NOUN, PROPN) resolving to a defined Concept or Reference in scope (product or tool names outside the domain are omitted rather than left unlinked), unambiguous reference to pinned Concepts, and direct domain meaning free of filler or unnamed inline lists standing in for missing Concepts; reject any inline external URL, inline verbatim quote outside References (UQL-D07), or inline bracket/delimiter-suffix workaround (UQL-D08).
 2. Collect all in-scope surface forms and Reference labels from Scope(C0), ordered by descending character length (ties broken by Scope(C0) precedence order).
-3. Scan Prose left-to-right at word boundaries case-insensitively; upon matching a span, bind that span to the winning Concept or Reference and mark the span consumed so shorter sub-terms never match inside an already-matched longer phrase. Inside a Vocabulary's definitions, cross-references to other Concepts resolve normally while self-references emit UQL-D04.
+3. Scan Prose (including headings) left-to-right at word boundaries case-insensitively; upon matching a span, bind that span to the winning Concept or Reference and mark the span consumed so shorter sub-terms never match inside an already-matched longer phrase. A Concept's own declaration heading stays unlinked to avoid self-links (UQL-D04) and preserve lowercase fragment slugs; inside a Vocabulary's definitions, cross-references to other Concepts resolve normally while self-references emit UQL-D04.
 4. Any explicit Reference label named in Prose that does not exist in Scope(C0) emits UQL-D01.
-5. **All-or-None Compilation to Persisted SSOT**: Compilation is all-or-none: a transient Source Form compiles to Compiled Form only when all applicable UQL checks pass with zero errors. Compilation replaces each bound surface span with an explicit navigable link targeting the winning Concept or Reference URI while preserving the original inflected surface text verbatim (eliminating delimiter-suffix workarounds while giving readers clickable navigation to every definition), preserves the ordered References in the document header, and attaches a deterministic header attestation (spec version and content digest computed over the ordered References and Compiled Form excluding the attestation fields themselves). The Compiled Form is the persisted single source of truth; the transient Source Form is discarded once compiled, and any later edit to the Compiled Form invalidates its attestation digest until re-verified and re-compiled.
+5. **All-or-None Compilation to Persisted SSOT**: Compilation is all-or-none: a transient Source Form compiles to Compiled Form only when all applicable UQL checks pass with zero errors. Compilation replaces each bound surface span with an explicit navigable link targeting the winning Concept or Reference URI (using lowercase fragment slugs) while preserving the original inflected surface text and casing verbatim (eliminating delimiter-suffix workarounds while giving readers clickable navigation to every definition), preserves the ordered References in the document header, and attaches a deterministic header attestation (spec version and content digest computed over the ordered References and Compiled Form excluding the attestation fields themselves). The Compiled Form is the persisted single source of truth; the transient Source Form is discarded once compiled, and any later edit to the Compiled Form invalidates its attestation digest until re-verified and re-compiled.
 
 ---
 
@@ -266,3 +279,4 @@ Any conformant implementation produces the following exact outcomes on these too
 
 - [Domain Algebra](./domain-algebra.md) — Primitive-free algebraic domain modeling and external Representation Bindings.
 - [Reference Implementation](../reference-implementation.md) — Concrete specifications, interchange bindings, empirical research, and tooling stack implementing UQL and Domain Algebra.
+- [Universal Dependencies UPOS](https://universaldependencies.org/u/pos/) & [Universal Dependencies Features](https://universaldependencies.org/u/feat/) — Standard part-of-speech open/closed classes and morphological tense/voice features referenced by UQL Prose.

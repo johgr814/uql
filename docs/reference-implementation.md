@@ -42,7 +42,7 @@ This document binds the abstract specifications in [Ubiquitous Language (UQL)](.
                                   v
 +-----------------------------------------------------------------------+
 |  Fast CI & Design-Time Verification (Node.js runtime)                 |
-|  - Level 1: Vale (~100 ms, scope: ~heading, case-insensitive matching)  |
+|  - Level 1: Vale (~100 ms, case-insensitive, skips ### Term headers)   |
 |  - Level 2: AJV (Draft 2020-12) / @sourcemeta/jsonschema + SHACL Core |
 |  - Level 3: PTIME Datalog engine (witness paths, lifecycles, dup forms)|
 |  - Level 3+ (Optional): Alloy export for contradiction/reachability   |
@@ -56,8 +56,8 @@ This document binds the abstract specifications in [Ubiquitous Language (UQL)](.
 
 | UQL Scope | Real-World Mapping | Concrete Home |
 |---|---|---|
-| **Document** | Single document (`README.md`, ADR, RFC) | In-document `## Glossary` using `### Term` subheadings (GFM `#slug` anchors — never Markdown tables or unsupported colon definition lists; default for standalone docs and for single-doc terms even when a wider Vocabulary is referenced) |
-| **Corpus** | Repository / document collection | Repo-level glossary — `docs/glossary.md` (`### Term` subheadings so `./docs/glossary.md#term` jumps directly to the definition on GitHub) or W3C SKOS-aligned YAML/JSON (`docs/glossary.yaml`, linking via `./docs/glossary.yaml#Term`); promoted when a second document reuses a term |
+| **Document** | Single document (`README.md`, ADR, RFC) | In-document `## Glossary` using `### Term` subheadings (lowercase `#slug` anchors — never Markdown tables or unsupported colon definition lists; optional `Forms: ...` line when alternate or inflected surface forms exist, defaulting to the heading label; default for standalone docs and for single-doc terms even when a wider Vocabulary is referenced) |
+| **Corpus** | Repository / document collection | Repo-level glossary — `docs/glossary.md` (`### Term` subheadings with optional `Forms: ...` so `./docs/glossary.md#term` resolves to the lowercase anchor in any CommonMark renderer) or W3C SKOS-aligned YAML/JSON (`docs/glossary.yaml`, linking via lowercase `./docs/glossary.yaml#term`); promoted when more than one document reuses a term |
 | **Domain** | Project / Bounded Context spanning repos | Shared project/domain W3C SKOS (JSON-LD 1.1) vocabulary URI or repository |
 | **Enterprise** | Organization-wide vocabulary | Published enterprise governance URI (external ISO/W3C/IETF standards are referenced directly by URI) |
 
@@ -75,8 +75,8 @@ An author writes or edits a normal Markdown file (`doc.md`). During UQL processi
 ```markdown
 ---
 references:
-  - Account: https://example.org/accounting/concepts#Account
-  - Interbank account: https://example.org/settlement/concepts#Account
+  - Account: https://example.org/accounting/concepts#account
+  - Interbank account: https://example.org/settlement/concepts#account
   - Glossary: https://example.org/accounting/glossary.json
   - Summa de Arithmetica:
       uri: https://example.org/pacioli-1494
@@ -101,15 +101,15 @@ Compilation is **all-or-none**: only when all applicable UQL checks pass with ze
 
 - **Frontmatter Header as Waterstamp & Scope**: The YAML frontmatter header itself (`uql`, `sha256`, and the preserved ordered `references:` — no partial conformance levels and no volatile timestamps) attests that the document passed all UQL checks untouched and preserves scope for future edits.
   - **Exact `sha256` Byte Canonicalization**: Compute SHA-256 (`shasum -a 256`) over the **UTF-8, LF-normalized (`\n`) bytes of the final compiled `.md` file with only the `uql:` and `sha256:` frontmatter lines removed** (retaining `---` delimiters when `references:` is present, or stripping the entire empty frontmatter block when no `references:` exist), ending with a single trailing `\n`.
-- **Standard CommonMark Shortcut Reference Links**: Case-insensitive maximal-munch matching emits `[Term]` for any exact canonical match (including multi-word labels such as `[Debit Account]`) and `[surface form][CanonicalId]` strictly when the surface text differs from the canonical label (such as inflections `[compatibility branches][CompatibilityBranch]`). Inside a Document-scope `## Glossary`, cross-links to *other* Concepts are emitted normally while self-links are skipped (`UQL-D04`). Deduplicated bottom link definitions (`[CanonicalId]: <URI-or-#slug> "Optional Reference.quote"`) are ordered by **first appearance** in body prose (omitting the title string unless `Reference.quote` is present) — natively clickable in GitHub, VS Code, VitePress, Jekyll, and any Markdown viewer without custom plugins:
+- **Standard CommonMark Shortcut Reference Links & Lowercase Slugs**: Case-insensitive maximal-munch matching runs across headings, body blocks, and `## Glossary` definitions while preserving original surface text and casing verbatim: it emits `[term]` / `[Term]` whenever the matched surface text matches the canonical label case-insensitively (for example, `[debit account]` and `[Debit Account]` both resolve case-insensitively to `[Debit Account]: ...#debit-account` per CommonMark Section 4.7), and emits `[surface form][CanonicalId]` strictly when the surface text differs beyond case (such as inflections `[compatibility branches][Compatibility Branch]`). Every local anchor and URI fragment uses a **lowercase `#slug`** (for example `#debit-account`, never `#DebitAccount`). Ordinary headings are not exempt and link matched Concepts normally; only a Concept's own `### Term` declaration heading inside `## Glossary` (plus its `Forms:` line) stays unlinked to avoid self-links (`UQL-D04`) and keep lowercase `#slug` anchors intact, while cross-links to *other* Concepts inside `## Glossary` definitions emit normally. Deduplicated bottom link definitions (`[CanonicalId]: <URI-or-#slug> "Optional Reference.quote"`) are ordered by **first appearance** in the compiled document (omitting the title string unless `Reference.quote` is present) — natively clickable in any CommonMark renderer without plugins:
 
 ```markdown
 ---
 uql: 0.4.0
 sha256: <deterministic-sha256-of-references-and-compiled-body>
 references:
-  - Account: https://example.org/accounting/concepts#Account
-  - Interbank account: https://example.org/settlement/concepts#Account
+  - Account: https://example.org/accounting/concepts#account
+  - Interbank account: https://example.org/settlement/concepts#account
   - Glossary: https://example.org/accounting/glossary.json
   - Summa de Arithmetica:
       uri: https://example.org/pacioli-1494
@@ -122,12 +122,12 @@ Every [Ledger] entry balances its [Debit] and [Credit], as established in [Summa
 
 - Every [Transfer] records a [Debit Account] and a [Credit Account].
 
-[Ledger]: https://example.org/accounting/concepts#Ledger
-[Debit]: https://example.org/accounting/concepts#Debit
-[Credit]: https://example.org/accounting/concepts#Credit
-[Transfer]: https://example.org/accounting/concepts#Transfer
-[Debit Account]: https://example.org/accounting/concepts#DebitAccount
-[Credit Account]: https://example.org/accounting/concepts#CreditAccount
+[Ledger]: https://example.org/accounting/concepts#ledger
+[Debit]: https://example.org/accounting/concepts#debit
+[Credit]: https://example.org/accounting/concepts#credit
+[Transfer]: https://example.org/accounting/concepts#transfer
+[Debit Account]: https://example.org/accounting/concepts#debit-account
+[Credit Account]: https://example.org/accounting/concepts#credit-account
 [Summa de Arithmetica]: https://example.org/pacioli-1494 "Luca Pacioli: A person should not go to sleep at night until the debits equal the credits."
 ```
 
@@ -138,8 +138,8 @@ When a human or agent edits `doc.md` later, its `sha256` waterstamp becomes stal
 - **Tool**: [Vale](https://vale.sh/) (single-binary prose linter with CI exit codes and IDE/LSP support).
 - **Generated Rules**: A build step reads the ordered frontmatter `references:` to assemble the active Vocabulary in precedence order and compiles Vale style files (`UQL.*`):
   - **Surface-form terminology**: Matches declared forms case-insensitively (`ignorecase: true` uniformly) and flags forbidden synonyms or bracket/delimiter-suffix workarounds.
-  - **Heading & code-span hygiene**: Terminology rules set `scope: ~heading` to eliminate heading false positives; Vale natively ignores YAML frontmatter, inline code, and fenced code blocks.
-  - **Editorial & level-specific rules**: Built-in `existence` rules enforce hedging bans, inline-URL bans, and declarative present-tense discipline per document level.
+  - **Heading & code-span hygiene**: Headings are **not** exempt from UQL; only a Concept's own `### Term` declaration heading inside `## Glossary` (and its `Forms:` metadata line) is excluded from self-matching (`UQL-D04`) so lowercase `#slug` anchors stay intact. Vale natively ignores YAML frontmatter, inline code, and fenced code blocks.
+  - **Reference & uniform Prose rules**: Built-in `existence` rules enforce inline-URL/quote bans (`UQL-D07`), delimiter-suffix bans (`UQL-D08`), and uniform `Prose` grammar hygiene grounded in [Universal Dependencies UPOS](https://universaldependencies.org/u/pos/) and [Universal Dependencies Features](https://universaldependencies.org/u/feat/) (`NOUN`/`PROPN` resolved in scope, `VERB` with `Tense=Pres` and `Voice=Act`, zero freestanding `ADJ`/`ADV`/`INTJ`/`X` outside defined Concepts, closed-class function words permitted — applied identically across headings, Concept definitions, and body blocks, with no descriptive-detail carve-out, plus any supplied Document Schema rules).
 - **YAML Prose Adapter**: Prose stored inside YAML fields (`body`, `specification`, `smells`, etc.) projects deterministically to Markdown for Vale linting (~24 ms for ~370 entries in [Prose Linting Evaluation](./research/prose-linting-vale-vs-remark.md)).
 - **Reference prototypes**: [skills/uql/SKILL.md](../skills/uql/SKILL.md) (agent skill instructions); historical pre-v0.4.0 spike: [run-vale.mjs](../spikes/prose-linters/run-vale.mjs).
 
@@ -248,3 +248,4 @@ From this concrete binding layer, emitters project downstream targets while keep
 - [TypeSpec](https://typespec.io/) — Extensible modeling compiler and linter framework (Part B)
 - [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0) — REST API specification (Part B)
 - [SKOS](https://www.w3.org/TR/skos-reference/) & [OntoLex-Lemon](https://www.w3.org/2016/05/ontolex/) — Vocabulary and lexical modeling standards
+- [Universal Dependencies UPOS](https://universaldependencies.org/u/pos/) & [Features](https://universaldependencies.org/u/feat/) (aligned with ISO 24611 MAF) — Standard open/closed part-of-speech classes and morphological tense/voice features
