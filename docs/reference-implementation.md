@@ -56,13 +56,13 @@ This document binds the abstract specifications in [Ubiquitous Language (UQL)](.
 
 | UQL Scope | Real-World Mapping | Concrete Home |
 |---|---|---|
-| **Document** | Single document (`README.md`, ADR, RFC) | In-document `## Glossary` section (default for standalone docs; compiled links target local `#slug` anchors) |
-| **Corpus** | Repository / document collection | Repo-level glossary (e.g., `docs/glossary.yaml`), promoted when a second document reuses a term |
-| **Domain** | Project / Bounded Context spanning repos | Shared project/domain glossary URI or repository |
+| **Document** | Single document (`README.md`, ADR, RFC) | In-document `## Glossary` using `### Term` subheadings (GFM `#slug` anchors — never Markdown tables or unsupported colon definition lists; default for standalone docs and for single-doc terms even when a wider Vocabulary is referenced) |
+| **Corpus** | Repository / document collection | Repo-level glossary — `docs/glossary.md` (`### Term` subheadings so `./docs/glossary.md#term` jumps directly to the definition on GitHub) or W3C SKOS-aligned YAML/JSON (`docs/glossary.yaml`, linking via `./docs/glossary.yaml#Term`); promoted when a second document reuses a term |
+| **Domain** | Project / Bounded Context spanning repos | Shared project/domain W3C SKOS (JSON-LD 1.1) vocabulary URI or repository |
 | **Enterprise** | Organization-wide vocabulary | Published enterprise governance URI (external ISO/W3C/IETF standards are referenced directly by URI) |
 
 - **Data-Driven Taxonomies**: Domain-specific Enumeration values (open or closed) live inside `vocabulary.concepts` as context data rather than hardcoded JSON Schema `enum` arrays.
-- **Reference prototype**: [uql-core.schema.json](../spikes/option-comparison/schemas/uql-core.schema.json).
+- **Historical research prototype**: [uql-core.schema.json](../spikes/option-comparison/schemas/uql-core.schema.json) *(pre-v0.4.0 spike — predates unified `references:` and `Vocabulary Scope`)*.
 
 ### A.2 Level 1: Single-File Drop-In `.md` SSOT (via Temporary `.uql`) + Vale
 
@@ -99,8 +99,9 @@ Every Ledger entry balances its Debit and Credit, as established in Summa de Ari
 
 Compilation is **all-or-none**: only when all applicable UQL checks pass with zero errors is the compiled `.md` written back as the persisted SSOT and the temporary `.uql` artifact discarded. The compiled `.md` carries:
 
-- **Frontmatter Header as Waterstamp & Scope**: The YAML frontmatter header itself (`uql`, `sha256` digest over `references:` + compiled body + link definitions, and the preserved ordered `references:` — no partial conformance levels and no volatile timestamps) attests that the document passed all UQL checks untouched and preserves scope for future edits.
-- **Standard CommonMark Shortcut Reference Links**: Case-insensitive maximal-munch matching emits `[Term]` for exact matches and `[surface form][CanonicalId]` for inflected forms (e.g., `[compatibility branches][CompatibilityBranch]`), paired with deduplicated `[CanonicalId]: <URI> "Optional quote"` definitions at the bottom (or `#slug` local anchors when using Document-scope `## Glossary`) — natively clickable in GitHub, VS Code, VitePress, Jekyll, and any Markdown viewer without custom plugins:
+- **Frontmatter Header as Waterstamp & Scope**: The YAML frontmatter header itself (`uql`, `sha256`, and the preserved ordered `references:` — no partial conformance levels and no volatile timestamps) attests that the document passed all UQL checks untouched and preserves scope for future edits.
+  - **Exact `sha256` Byte Canonicalization**: Compute SHA-256 (`shasum -a 256`) over the **UTF-8, LF-normalized (`\n`) bytes of the final compiled `.md` file with only the `uql:` and `sha256:` frontmatter lines removed** (retaining `---` delimiters when `references:` is present, or stripping the entire empty frontmatter block when no `references:` exist), ending with a single trailing `\n`.
+- **Standard CommonMark Shortcut Reference Links**: Case-insensitive maximal-munch matching emits `[Term]` for any exact canonical match (including multi-word labels such as `[Debit Account]`) and `[surface form][CanonicalId]` strictly when the surface text differs from the canonical label (such as inflections `[compatibility branches][CompatibilityBranch]`). Inside a Document-scope `## Glossary`, cross-links to *other* Concepts are emitted normally while self-links are skipped (`UQL-D04`). Deduplicated bottom link definitions (`[CanonicalId]: <URI-or-#slug> "Optional Reference.quote"`) are ordered by **first appearance** in body prose (omitting the title string unless `Reference.quote` is present) — natively clickable in GitHub, VS Code, VitePress, Jekyll, and any Markdown viewer without custom plugins:
 
 ```markdown
 ---
@@ -140,11 +141,11 @@ When a human or agent edits `doc.md` later, its `sha256` waterstamp becomes stal
   - **Heading & code-span hygiene**: Terminology rules set `scope: ~heading` to eliminate heading false positives; Vale natively ignores YAML frontmatter, inline code, and fenced code blocks.
   - **Editorial & level-specific rules**: Built-in `existence` rules enforce hedging bans, inline-URL bans, and declarative present-tense discipline per document level.
 - **YAML Prose Adapter**: Prose stored inside YAML fields (`body`, `specification`, `smells`, etc.) projects deterministically to Markdown for Vale linting (~24 ms for ~370 entries in [Prose Linting Evaluation](./research/prose-linting-vale-vs-remark.md)).
-- **Reference prototypes**: [skills/uql/SKILL.md](../skills/uql/SKILL.md) (agent skill instructions) and [run-vale.mjs](../spikes/prose-linters/run-vale.mjs).
+- **Reference prototypes**: [skills/uql/SKILL.md](../skills/uql/SKILL.md) (agent skill instructions); historical pre-v0.4.0 spike: [run-vale.mjs](../spikes/prose-linters/run-vale.mjs).
 
 ### A.3 Level 2–3: Standard Graph Interchange — JSON-LD 1.1 + W3C SHACL Core
 
-- **Graph Projection**: Each UQL metamodel ships a standard JSON-LD 1.1 `@context` mapping YAML/JSON structures directly to URI-addressed RDF triples (`@id`, `@type`, `rdfs:subClassOf`, `uql:realizes`, `uql:dependsOn`, `uql:referencesConcept`) — zero hand-authored RDF/Turtle required.
+- **Graph Projection**: Each UQL metamodel ships a standard JSON-LD 1.1 `@context` aligned with **W3C SKOS** (`skos:ConceptScheme`, `skos:Concept`, `skos:prefLabel`, `skos:altLabel`, `skos:definition`) mapping YAML/JSON structures directly to URI-addressed RDF triples (`@id`, `@type`, `rdfs:subClassOf`, `uql:realizes`, `uql:dependsOn`, `uql:referencesConcept`) — zero hand-authored RDF/Turtle required.
 - **Standard Constraint Interchange**: W3C SHACL Core expresses UQL Statement Forms 1–5 portably:
   - Form 1 (Taxonomy & closed Enumeration membership): `rdfs:subClassOf` + `sh:class` over context-declared enumeration members (`UQL-V02`).
   - Form 2 (Disjointness): `sh:targetClass` + `sh:not [ sh:class ... ]` (`UQL-V01`).
@@ -152,7 +153,7 @@ When a human or agent edits `doc.md` later, its `sha256` waterstamp becomes stal
   - Form 4 (Direct & Transitive Prohibition): `sh:path [ sh:oneOrMorePath uql:dependsOn ]; sh:not [ sh:class ... ]` (`UQL-V04`).
   - Form 5 (Cardinality): `sh:minCount` / `sh:maxCount` (`UQL-V05`).
 - **Node.js Runtime**: Executed via `jsonld`, `n3`, and `rdf-validate-shacl` (~50 ms across benchmark suites in [Tracer-Bullet Results](./research/tracer-bullet-results.md)).
-- **Reference prototype**: [shapes.ttl](../spikes/option-comparison/option-c-jsonld-shacl/shapes.ttl) and [verify.mjs](../spikes/option-comparison/option-c-jsonld-shacl/verify.mjs).
+- **Historical research prototype**: [shapes.ttl](../spikes/option-comparison/option-c-jsonld-shacl/shapes.ttl) and [verify.mjs](../spikes/option-comparison/option-c-jsonld-shacl/verify.mjs) *(pre-v0.4.0 spike)*.
 
 ### A.4 Level 3: Witness Paths, Lifecycles & Glossary Graph — PTIME Datalog (+ Optional Alloy)
 
@@ -163,7 +164,7 @@ Pure SHACL Core reports violating endpoints without intermediate witness hops, a
   - Statement Form 6 (Lifecycle trace verification and terminal-state protection: `UQL-D06`, `UQL-V06`).
   - Glossary diagnostics: duplicate surface-form collisions (`UQL-D03`) and self-referencing definitions (`UQL-D04`). (Mutual cross-references between distinct Concepts are permitted and not flagged.)
 - **Optional Design-Time Consistency (Alloy)**: Exporting UQL concepts, relations, lifecycles, and statements to Alloy (bounded relational SAT solving) provides decidable design-time contradiction and reachability checking without slowing routine PR CI.
-- **Reference prototype**: [datalog.mjs](../spikes/option-comparison/option-b-datalog/datalog.mjs) and [verify.mjs](../spikes/option-comparison/option-b-datalog/verify.mjs).
+- **Historical research prototype**: [datalog.mjs](../spikes/option-comparison/option-b-datalog/datalog.mjs) and [verify.mjs](../spikes/option-comparison/option-b-datalog/verify.mjs) *(pre-v0.4.0 spike)*.
 
 ---
 
