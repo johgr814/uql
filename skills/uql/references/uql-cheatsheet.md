@@ -28,11 +28,11 @@
 
 - **Top-to-bottom**: Local Concepts first, then `references:` in declaration order (earlier shadows later).
 - **Transitive**: Pulling one Bounded Context transitively pulls all of its References (depth-first with visited-URI cycle termination).
-- **Bracket-free disambiguation**: Place an explicit `Term: <uri-1>` above `Glossary: <uri-2>`, and add an alias `Other term: <uri-2>` to disambiguate both contexts cleanly in plain `.uql` prose.
+- **Bracket-free disambiguation**: Place an explicit `Term: <uri-1>` above `Glossary: <uri-2>`, and add an alias `Other term: <uri-2>` to disambiguate both contexts cleanly.
 
-## 4. End-to-End Example (Scratch → Source `.uql` → Compiled `.md`)
+## 4. End-to-End Example (Drop-In `doc.md` SSOT)
 
-**Scratch input (loose prose):**
+**Before (uncompiled `double-entry.md` scratch draft):**
 
 ```markdown
 # Double-entry balance
@@ -42,7 +42,7 @@ Accounting is generally the measurement of financial information. Every ledger e
 - You should record both [[Debit Account]]s and [[Credit Account]]s on every transfer.
 ```
 
-**Source UQL (`double-entry.uql` — single source of truth, bracket-free body):**
+**Temporary intermediate (`.uql` — bracket-free working pass, discarded after compilation):**
 
 ```markdown
 ---
@@ -60,13 +60,17 @@ Every Ledger entry balances its Debit and Credit, as established in Summa de Ari
 - Every Transfer records a Debit Account and a Credit Account.
 ```
 
-**Compiled UQL (`double-entry.md` — waterstamped header + Standard CommonMark shortcut reference links):**
+**After (compiled waterstamped `double-entry.md` — persisted SSOT, natively clickable on GitHub):**
 
 ```markdown
 ---
 uql: 0.4.0
-source: double-entry.uql
-sha256: <deterministic-sha256-of-compiled-body>
+sha256: <deterministic-sha256-of-references-and-compiled-body>
+references:
+  - Summa de Arithmetica:
+      uri: https://example.org/pacioli-1494
+      quote: "Luca Pacioli: A person should not go to sleep at night until the debits equal the credits."
+  - Glossary: https://example.org/accounting/glossary.json
 ---
 
 # Double-entry balance
