@@ -42,9 +42,9 @@ This document binds the abstract specifications in [Ubiquitous Language (UQL)](.
                                   v
 +-----------------------------------------------------------------------+
 |  Fast CI & Design-Time Verification (Node.js runtime)                 |
-|  - Level 1: Vale (~100 ms, scope: ~heading, case-sensitive markers)   |
+|  - Level 1: Vale (~100 ms, scope: ~heading, case-insensitive matching)  |
 |  - Level 2: AJV (Draft 2020-12) / @sourcemeta/jsonschema + SHACL Core |
-|  - Level 3: PTIME Datalog engine (witness paths, lifecycles, cycles)  |
+|  - Level 3: PTIME Datalog engine (witness paths, lifecycles, dup forms)|
 |  - Level 3+ (Optional): Alloy export for contradiction/reachability   |
 +-----------------------------------------------------------------------+
 ```
@@ -52,6 +52,15 @@ This document binds the abstract specifications in [Ubiquitous Language (UQL)](.
 ### A.1 Authoring & Metamodel Schema — YAML / JSON + JSON Schema 2020-12
 
 - **Format**: Bounded Context vocabularies, governance taxonomies, architecture topologies, and Lifecycles are authored in YAML or JSON and validated by a minimal published JSON Schema 2020-12 metamodel (`@sourcemeta/jsonschema` or `ajv` Draft 2020-12).
+- **Vocabulary Scope Hierarchy** (aligned with ISO 1087 / ISO 704 `Corpus` and `Domain` terminology):
+
+| UQL Scope | Real-World Mapping | Concrete Home |
+|---|---|---|
+| **Document** | Single document (`README.md`, ADR, RFC) | In-document `## Glossary` section (default for standalone docs; compiled links target local `#slug` anchors) |
+| **Corpus** | Repository / document collection | Repo-level glossary (e.g., `docs/glossary.yaml`), promoted when a second document reuses a term |
+| **Domain** | Project / Bounded Context spanning repos | Shared project/domain glossary URI or repository |
+| **Enterprise** | Organization-wide vocabulary | Published enterprise governance URI (external ISO/W3C/IETF standards are referenced directly by URI) |
+
 - **Data-Driven Taxonomies**: Domain-specific Enumeration values (open or closed) live inside `vocabulary.concepts` as context data rather than hardcoded JSON Schema `enum` arrays.
 - **Reference prototype**: [uql-core.schema.json](../spikes/option-comparison/schemas/uql-core.schema.json).
 
@@ -83,15 +92,15 @@ Every Ledger entry balances its Debit and Credit, as established in Summa de Ari
 
 - **Precedence**: Local Concepts first, then `references:` top-to-bottom. Placing `Account: <uri>` above `Glossary: <uri>` overrides `Account` locally without brackets in the body.
 - **Bracket-Free Aliasing**: Adding `Interbank account: <uri>` disambiguates a second context's Concept cleanly in plain prose.
-- **Quotes & Citations**: Verbatim quotes live in `quote:` inside frontmatter so body prose stays declarative and concise (inline URLs or long quotes emit `UQL-D07`).
-- **Diagnostics**: Missing targets emit `UQL-D01`, duplicate Reference labels emit `UQL-D02`, duplicate surface forms within the same Vocabulary emit `UQL-D03`, and bracket/delimiter-suffix hacks emit `UQL-D08`.
+- **Quotes & External References**: Verbatim quotes live in `quote:` inside frontmatter so body prose stays declarative and concise (inline external URLs or long quotes emit `UQL-D07 InlineReferenceLeak`).
+- **Diagnostics**: Missing targets emit `UQL-D01`, duplicate Reference labels emit `UQL-D02`, duplicate surface forms within the same Vocabulary emit `UQL-D03`, self-referencing definitions emit `UQL-D04`, and bracket/delimiter-suffix hacks emit `UQL-D08`.
 
 #### 2. Compiled Waterstamped `.md` (Persisted Single Source of Truth)
 
 Compilation is **all-or-none**: only when all applicable UQL checks pass with zero errors is the compiled `.md` written back as the persisted SSOT and the temporary `.uql` artifact discarded. The compiled `.md` carries:
 
 - **Frontmatter Header as Waterstamp & Scope**: The YAML frontmatter header itself (`uql`, `sha256` digest over `references:` + compiled body + link definitions, and the preserved ordered `references:` — no partial conformance levels and no volatile timestamps) attests that the document passed all UQL checks untouched and preserves scope for future edits.
-- **Standard CommonMark Shortcut Reference Links**: Exact matches emit `[Term]`; inflected surface forms emit `[surface form][CanonicalId]` (e.g., `[compatibility branches][CompatibilityBranch]`), paired with deduplicated `[CanonicalId]: <URI> "Optional quote"` definitions at the bottom — natively clickable in GitHub, VS Code, VitePress, Jekyll, and any Markdown viewer without custom plugins:
+- **Standard CommonMark Shortcut Reference Links**: Case-insensitive maximal-munch matching emits `[Term]` for exact matches and `[surface form][CanonicalId]` for inflected forms (e.g., `[compatibility branches][CompatibilityBranch]`), paired with deduplicated `[CanonicalId]: <URI> "Optional quote"` definitions at the bottom (or `#slug` local anchors when using Document-scope `## Glossary`) — natively clickable in GitHub, VS Code, VitePress, Jekyll, and any Markdown viewer without custom plugins:
 
 ```markdown
 ---
@@ -127,8 +136,7 @@ When a human or agent edits `doc.md` later, its `sha256` waterstamp becomes stal
 
 - **Tool**: [Vale](https://vale.sh/) (single-binary prose linter with CI exit codes and IDE/LSP support).
 - **Generated Rules**: A build step reads the ordered frontmatter `references:` to assemble the active Vocabulary in precedence order and compiles Vale style files (`UQL.*`):
-  - **Surface-form terminology**: Matches declared forms (singular, plural, multi-word phrases) and flags forbidden synonyms or bracket/delimiter-suffix workarounds.
-  - **Case-sensitive split**: All-caps markers and acronyms (`caseSensitive: true`) compile to `ignorecase: false` rules so ordinary lowercase words do not trigger false positives.
+  - **Surface-form terminology**: Matches declared forms case-insensitively (`ignorecase: true` uniformly) and flags forbidden synonyms or bracket/delimiter-suffix workarounds.
   - **Heading & code-span hygiene**: Terminology rules set `scope: ~heading` to eliminate heading false positives; Vale natively ignores YAML frontmatter, inline code, and fenced code blocks.
   - **Editorial & level-specific rules**: Built-in `existence` rules enforce hedging bans, inline-URL bans, and declarative present-tense discipline per document level.
 - **YAML Prose Adapter**: Prose stored inside YAML fields (`body`, `specification`, `smells`, etc.) projects deterministically to Markdown for Vale linting (~24 ms for ~370 entries in [Prose Linting Evaluation](./research/prose-linting-vale-vs-remark.md)).
@@ -153,7 +161,7 @@ Pure SHACL Core reports violating endpoints without intermediate witness hops, a
 - **Fast CI Engine (PTIME Datalog)**: A compact, function-free Horn-clause engine with stratified negation in Node/TS (~11 ms across benchmark suites) complements SHACL Core for:
   - Exact multi-hop witness paths `(e0, e1, …, ek)` on `UQL-V04` transitive violations.
   - Statement Form 6 (Lifecycle trace verification and terminal-state protection: `UQL-D06`, `UQL-V06`).
-  - Glossary graph diagnostics: duplicate surface-form collisions (`UQL-D03`), self-referencing definitions (`UQL-D04`), and circular definition pairs (`UQL-D05`).
+  - Glossary diagnostics: duplicate surface-form collisions (`UQL-D03`) and self-referencing definitions (`UQL-D04`). (Mutual cross-references between distinct Concepts are permitted and not flagged.)
 - **Optional Design-Time Consistency (Alloy)**: Exporting UQL concepts, relations, lifecycles, and statements to Alloy (bounded relational SAT solving) provides decidable design-time contradiction and reachability checking without slowing routine PR CI.
 - **Reference prototype**: [datalog.mjs](../spikes/option-comparison/option-b-datalog/datalog.mjs) and [verify.mjs](../spikes/option-comparison/option-b-datalog/verify.mjs).
 
@@ -222,7 +230,7 @@ From this concrete binding layer, emitters project downstream targets while keep
 
 1. **Unified Rule Compilation (Part A)**: Define the compact YAML rule schema that compiles deterministically to both SHACL Core shapes and Datalog checks (avoiding hand-maintained duplicates).
 2. **YAML-to-Vale Source Mapping (Part A)**: Map Vale line/column diagnostics from projected Markdown back to originating YAML file paths, line numbers, and entry IDs.
-3. **In-Place `.md` Compiler & Waterstamp Verifier (Part A)**: Build a deterministic compiler that transforms a `.md` file via a temporary `.uql` pass using frontmatter `references:`, Vocabulary forms, and `caseSensitive` flags, writing back waterstamped `.md` with CommonMark shortcut reference links and frontmatter `sha256`.
+3. **In-Place `.md` Compiler & Waterstamp Verifier (Part A)**: Build a deterministic compiler that transforms a `.md` file via a temporary `.uql` pass using frontmatter `references:` and case-insensitive Vocabulary forms, writing back waterstamped `.md` with CommonMark shortcut reference links and frontmatter `sha256`.
 4. **Alloy Exporter (Part A)**: Prototype bounded-scope Alloy export for design-time rule-contradiction and lifecycle reachability checks.
 5. **TypeSpec Wire-Projection & UQL Emitters (Part B)**: Build the `$onEmit` emitters merging a primitive-free Domain Algebra with `@@wire(...)` bindings into OpenAPI 3.1, JSON Schema 2020-12, encapsulated code skeletons, and Part A graph/Vale artifacts.
 

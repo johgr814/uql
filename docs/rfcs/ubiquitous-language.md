@@ -39,14 +39,15 @@ UQL resolves these failures by specifying an exact abstract model, a determinist
 
 ## Core Vocabulary
 
-Every concept in this specification carries one definition, explicit surface forms, and optional casing or taxonomic constraints.
+Every concept in this specification carries one definition, explicit surface forms, and optional taxonomic constraints.
 
 | Concept | Surface Forms | Taxonomic / Lexical Properties | Definition |
 |---|---|---|---|
 | **Bounded Context** | Bounded Context, Bounded Contexts | — | A URI-addressed scope owning a Vocabulary, zero or more Models, Lifecycles, Statements, Prose blocks, and an ordered sequence of References. |
-| **Reference** | Reference, References | Ordered transitive scope binding | A binding from a label to a target URI and optional verbatim Prose quote, declaring a cited external source, an imported Bounded Context, or an explicit Concept override or alias; declaration order determines lookup precedence. |
-| **Vocabulary** | Vocabulary, Vocabularies | — | The set of Concept definitions and typed Relation declarations owned by a Bounded Context. |
-| **Concept** | Concept, Concepts | — | A named domain category carrying one definition, surface forms, a case-sensitivity flag, and optional subtype, disjointness, or enumeration constraints. |
+| **Reference** | Reference, References | Ordered transitive scope binding | A binding from a label to a target URI and optional verbatim Prose quote, pointing to an imported Bounded Context, a specific Concept override or alias, or an external source; declaration order determines lookup precedence. |
+| **Vocabulary** | Vocabulary, Vocabularies | Scoped by Vocabulary Scope | The set of Concept definitions and typed Relation declarations owned by a Bounded Context, defaulting to Document scope and progressively externalized to wider scopes when reused. |
+| **Vocabulary Scope** | Vocabulary Scope, Vocabulary Scopes | closed Enumeration of Document, Corpus, Domain, Enterprise | The governance tier of a Vocabulary, ordered from narrowest to broadest precedence: Document, Corpus, Domain, and Enterprise (with external published standards referenced directly by URI). |
+| **Concept** | Concept, Concepts | Case-insensitive | A named domain category carrying one definition, surface forms matched case-insensitively, and optional subtype, disjointness, or enumeration constraints. |
 | **Enumeration** | Enumeration, Enumerations | closed or open | A set of named member categories belonging to a Concept; a closed Enumeration forbids unlisted members, whereas an open Enumeration permits extension. |
 | **Relation** | Relation, Relations | Typed domain & range | A directed association linking a source Concept to a target Concept. |
 | **Model** | Model, Models | — | A finite, typed graph of Entity instances and directed Relation edges expressed over the resolved scope of a Bounded Context. |
@@ -54,10 +55,10 @@ Every concept in this specification carries one definition, explicit surface for
 | **Realization** | Realization, Realizations | Cross-layer Relation | A typed assertion that an Entity or Model at a concrete abstraction level implements or refines one at a higher abstraction level. |
 | **Lifecycle** | Lifecycle, Lifecycles | Finite state machine | The declared states, terminal states, and permitted (from, event, to) transitions of a subject Concept. |
 | **Statement** | Statement, Statements | Decidable invariant | A falsifiable declarative constraint belonging to one of the six normative Statement forms quantified over Concepts, Relations, or Lifecycles in scope. |
-| **Prose** | Prose | — | Human-readable explanatory text grounded in a Vocabulary and verified for lexical and citation hygiene without serving as an executable logic syntax. |
+| **Prose** | Prose | — | Human-readable explanatory text grounded in a Vocabulary and verified for lexical and reference hygiene without serving as an executable logic syntax. |
 | **Source Form** | Source Form, Source UQL | Transient intermediate | Uncompiled, delimiter-free Prose paired with ordered References, used as a temporary authoring or intermediate build artifact during transformation and verification and discarded once compiled. |
 | **Compiled Form** | Compiled Form, Compiled UQL | Single source of truth | The persisted, waterstamped output produced when all applicable UQL checks pass with zero errors, preserving ordered References and a tamper-evident header attestation alongside explicit navigable links in body Prose; any subsequent edit invalidates its attestation digest until re-verified and re-compiled. |
-| **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A deterministic defect in a UQL artifact itself (codes UQL-D01 through UQL-D08). |
+| **Diagnostic** | Diagnostic, Diagnostics | Disjoint from Violation | A deterministic defect in a UQL artifact itself (codes UQL-D01 through UQL-D04 and UQL-D06 through UQL-D08). |
 | **Violation** | Violation, Violations | Disjoint from Diagnostic | A concrete counterexample demonstrating that a Model, Lifecycle trace, or bound artifact falsifies a Statement in scope (codes UQL-V01 through UQL-V06). |
 
 ---
@@ -76,25 +77,27 @@ Regardless of concrete serialization syntax, a UQL Bounded Context consists of t
    - statements (optional list of Statement)
    - proseBlocks (optional list of Prose)
 2. **Reference**:
-   - label (non-empty string, unique within its owning References list)
-   - targetUri (URI pointing to a Bounded Context, a specific Concept, or an external cited authority)
-   - kind (one of: contextImport, conceptBinding, citation)
+   - label (non-empty string, unique within its owning References list after ASCII case-folding and whitespace normalization)
+   - targetUri (URI pointing to a Bounded Context, a specific Concept, or an external source)
    - quote (optional verbatim Prose string)
-3. **Concept**:
+3. **Vocabulary**:
+   - scope (Vocabulary Scope in {Document, Corpus, Domain, Enterprise}; default Document)
+   - concepts (list of Concept)
+   - relations (optional list of Relation)
+4. **Concept**:
    - id (unique within its owning Vocabulary after ASCII case-folding and whitespace normalization)
    - definition (Prose)
-   - forms (non-empty list of surface strings; defaults to containing id)
-   - caseSensitive (boolean; default false; true for uppercase markers and acronyms)
+   - forms (non-empty list of surface strings matched case-insensitively; defaults to containing id)
    - subClassOf (optional list of Concept references)
    - disjointWith (optional list of Concept references)
    - enumeration (optional pair of kind in {closed, open} and non-empty member list)
-4. **Relation**:
+5. **Relation**:
    - id (unique within its owning Vocabulary)
    - source (Concept reference)
    - target (Concept reference)
-5. **Model**:
+6. **Model**:
    - entities (list of Entity, each with unique id, non-empty types list, and typed property/relation edges)
-6. **Lifecycle**:
+7. **Lifecycle**:
    - subject (Concept reference)
    - states (non-empty set of state identifiers)
    - terminalStates (subset of states)
@@ -110,22 +113,21 @@ Regardless of concrete serialization syntax, a UQL Bounded Context consists of t
 Importing a Bounded Context transitively imports everything that Bounded Context references. Given a root Bounded Context C0, its effective ordered scope sequence Scope(C0) is computed deterministically by depth-first pre-order traversal with a visited-URI set:
 
 1. Initialize Visited = { C0.uri } and Result = [ LocalScope(C0) ].
-2. Iterate through C0.references in strict top-to-bottom declaration order:
-   - If the Reference has kind conceptBinding, append SingleBinding(label, targetUri) to Result.
-   - If the Reference has kind contextImport pointing to Bounded Context Ci:
+2. Iterate through C0.references in strict top-to-bottom declaration order, inspecting what targetUri resolves to:
+   - If targetUri resolves to a Bounded Context Ci:
      - If Ci.uri is already in Visited, skip it (cycle termination; guaranteed to terminate in at most |Contexts| steps).
      - Otherwise add Ci.uri to Visited, append LocalScope(Ci) to Result, and recursively traverse Ci.references in top-to-bottom order before advancing to the next Reference in C0.
-   - If the Reference has kind citation, register (label, targetUri, quote) in the Citation table (available for Prose citation resolution, not as a Concept).
-3. If any contextImport or conceptBinding targetUri cannot be resolved, emit UQL-D01.
+   - If targetUri resolves to a specific Concept or an external source, append SingleBinding(label, targetUri, quote) to Result.
+3. If any Reference targetUri cannot be resolved, emit UQL-D01.
 4. If two References in the same Bounded Context share the same normalized label, emit UQL-D02.
 
 ### 2. Top-to-Bottom Term Precedence
 
-Lookup Resolve(surface) scans Scope(C0) from index 0 to the end and returns the **first** Concept whose declared forms match surface (honoring each Concept's caseSensitive flag):
+All matching is strictly case-insensitive (ASCII case-folding and whitespace normalization). Lookup Resolve(surface) scans Scope(C0) from index 0 to the end and returns the **first** Concept or Reference binding whose declared surface forms or label match surface:
 
-- Local Concepts in C0 sit at index 0 and take highest precedence unless overridden by an explicit conceptBinding declared for a narrower or alias phrase.
-- Earlier References always shadow later References (top-to-bottom import precedence).
-- Placing an explicit conceptBinding (such as Account -> URI-A) above a broader contextImport (such as Glossary -> URI-B) binds Account to URI-A, while placing a distinct alias conceptBinding (such as Interbank account -> URI-C) binds that phrase to URI-C with zero inline brackets in body Prose.
+- Local Concepts in C0 (Document scope) sit at index 0 and take highest precedence unless overridden by an explicit Reference declared for a narrower or alias phrase.
+- Earlier References always shadow later References (top-to-bottom import precedence, naturally aligning with Document → Corpus → Domain → Enterprise ordering).
+- Placing an explicit Reference (such as Account -> URI-A) above a broader Vocabulary Reference (such as Glossary -> URI-B) binds Account to URI-A, while placing a distinct alias Reference (such as Interbank account -> URI-C) binds that phrase to URI-C with zero inline brackets in body Prose.
 - Within any single Vocabulary, two distinct Concepts declaring the same normalized surface form (such as separate singular/plural duplicates or identical forms) emit UQL-D03.
 
 ### 3. Maximal-Munch Prose Grounding and Compilation (Level 1)
@@ -133,13 +135,10 @@ Lookup Resolve(surface) scans Scope(C0) from index 0 to the end and returns the 
 UQL separates **Source Form** (delimiter-free authoring) from **Compiled Form** (explicitly linked reading projection). Given a Source Form Prose block outside headings and literal code spans:
 
 1. Reject any inline external URL, inline verbatim quote outside References (UQL-D07), or inline bracket/delimiter-suffix workaround (UQL-D08).
-2. Collect all in-scope surface forms from Scope(C0) and Citation labels, ordered by descending character length (ties broken by Scope(C0) precedence order).
-3. Scan Prose left-to-right at word boundaries:
-   - For forms with caseSensitive = true, require an exact-case match.
-   - For forms with caseSensitive = false, match case-insensitively.
-   - Upon matching a span, bind that span to the winning Concept or Citation and mark the span consumed so shorter sub-terms never match inside an already-matched longer phrase.
-4. Any explicit Reference label cited in Prose that does not exist in Scope(C0) or the Citation table emits UQL-D01.
-5. **All-or-None Compilation to Persisted SSOT**: Compilation is all-or-none: a transient Source Form compiles to Compiled Form only when all applicable UQL checks pass with zero errors. Compilation replaces each bound surface span with an explicit navigable link targeting the winning Concept or Citation URI while preserving the original inflected surface text verbatim (eliminating delimiter-suffix workarounds while giving readers clickable navigation to every definition), preserves the ordered References in the document header, and attaches a deterministic header attestation (spec version and content digest). The Compiled Form is the persisted single source of truth; the transient Source Form is discarded once compiled, and any later edit to the Compiled Form invalidates its attestation digest until re-verified and re-compiled.
+2. Collect all in-scope surface forms and Reference labels from Scope(C0), ordered by descending character length (ties broken by Scope(C0) precedence order).
+3. Scan Prose left-to-right at word boundaries case-insensitively; upon matching a span, bind that span to the winning Concept or Reference and mark the span consumed so shorter sub-terms never match inside an already-matched longer phrase.
+4. Any explicit Reference label named in Prose that does not exist in Scope(C0) emits UQL-D01.
+5. **All-or-None Compilation to Persisted SSOT**: Compilation is all-or-none: a transient Source Form compiles to Compiled Form only when all applicable UQL checks pass with zero errors. Compilation replaces each bound surface span with an explicit navigable link targeting the winning Concept or Reference URI while preserving the original inflected surface text verbatim (eliminating delimiter-suffix workarounds while giving readers clickable navigation to every definition), preserves the ordered References in the document header, and attaches a deterministic header attestation (spec version and content digest). The Compiled Form is the persisted single source of truth; the transient Source Form is discarded once compiled, and any later edit to the Compiled Form invalidates its attestation digest until re-verified and re-compiled.
 
 ---
 
@@ -169,14 +168,13 @@ UQL defines six decidable Statement forms. Every Statement has a structured abst
 
 | Code | Name | Level | Trigger Condition |
 |---|---|---|---|
-| **UQL-D01** | UnresolvedReference | 1–2 | A Reference targetUri, Concept reference, Relation endpoint, or cited label does not resolve in Scope(C0) or Citations. |
+| **UQL-D01** | UnresolvedReference | 1–2 | A Reference targetUri, Concept reference, Relation endpoint, or referenced label does not resolve in Scope(C0). |
 | **UQL-D02** | DuplicateReferenceLabel | 2 | Two References in the same Bounded Context declare the same normalized label. |
-| **UQL-D03** | DuplicateSurfaceForm | 2 | Two distinct Concepts in the same Vocabulary declare the same normalized surface form (with compatible casing). |
-| **UQL-D04** | SelfReferencingDefinition | 2 | A Concept's definition Prose cites its own canonical id. |
-| **UQL-D05** | CircularDefinition | 2 | Two or more Concepts in a Vocabulary form a definition citation cycle (warning or error per context policy). |
+| **UQL-D03** | DuplicateSurfaceForm | 2 | Two distinct Concepts in the same Vocabulary declare the same normalized surface form. |
+| **UQL-D04** | SelfReferencingDefinition | 2 | A Concept's definition Prose references its own canonical id. |
 | **UQL-D06** | InvalidLifecycleSpec | 2 | A Lifecycle declares a transition referencing an undeclared state or originating from a terminal state. |
-| **UQL-D07** | InlineCitationLeak | 1 | A Prose block contains an inline external URL or inline verbatim quote outside References. |
-| **UQL-D08** | DelimiterSuffixHack | 1 | A Prose block attaches inflectional or compound suffixes directly outside citation delimiters. |
+| **UQL-D07** | InlineReferenceLeak | 1 | A Prose block contains an inline external URL or inline verbatim quote outside References. |
+| **UQL-D08** | DelimiterSuffixHack | 1 | A Prose block attaches inflectional or compound suffixes directly outside link delimiters. |
 
 ### Violations (Counterexamples Falsifying a Statement)
 
@@ -198,22 +196,22 @@ Any conformant implementation produces the following exact outcomes on these too
 ### Scenario 1: Transitive Top-to-Bottom Reference Precedence
 
 - **Input**:
-  - Context C defines Concept Policy ("Retention policy") and Concept Archive.
-  - Context B references C (contextImport) and defines Concept Policy ("Access policy").
-  - Context A references B (contextImport).
+  - Enterprise Context C defines Concept Policy ("Retention policy") and Concept Archive.
+  - Domain Context B references C and defines Concept Policy ("Access policy").
+  - Document Context A references B.
 - **Expected Resolution in A**:
   - Flattened Scope(A) = [Local(A), Local(B), Local(C)].
-  - Resolve("Policy") returns B:Policy (earlier Reference B shadows transitive Reference C).
+  - Resolve("Policy") and Resolve("policy") both return B:Policy (earlier Reference B shadows transitive Reference C; matching is case-insensitive).
   - Resolve("Archive") returns C:Archive (transitively imported because pulling B pulls C).
   - Outcome: **PASS** (zero Diagnostics).
 
-### Scenario 2: Cross-Context Disjointness and Case-Sensitive Lexical Grounding
+### Scenario 2: Cross-Context Disjointness and Case-Insensitive Maximal-Munch Grounding
 
 - **Input**:
-  - Context Governance defines User (open Enumeration including EndUser), Developer (disjointWith User), and AID (caseSensitive: true, acronym for Automated Inspection Daemon).
-  - Context Review references Governance, defines Reviewer (subClassOf Developer), declares Entity bob with types [Reviewer, EndUser], and contains Prose: "A reviewer offers aid without bias."
+  - Context Governance defines User (open Enumeration including EndUser), Developer (disjointWith User), and Evidence (forms: Evidence, Evidences).
+  - Context Review references Governance, defines Reviewer (subClassOf Developer), declares Entity bob with types [Reviewer, EndUser], and contains Prose: "Reviewers record evidence without bias."
 - **Expected Output**:
-  - Level 1 Prose: lowercase "aid" does not match case-sensitive AID (**PASS**).
+  - Level 1 Prose: lowercase "reviewers" matches Reviewer and lowercase "evidence" matches Governance:Evidence (**PASS**).
   - Level 2 Model: bob infers Types(bob) = {Reviewer, Developer, EndUser, User}, falsifying Disjoint(Developer, User) → emits **UQL-V01 (bob, Developer, User)**.
 
 ### Scenario 3: Transitive Graph Prohibition with Witness Path and Realization
@@ -241,8 +239,8 @@ Any conformant implementation produces the following exact outcomes on these too
 
 ## Conformance Levels
 
-1. **Level 1 — Prose, Lexical Hygiene & Compilation**: Implements Maximal-Munch Prose Grounding, Reference citation resolution, casing rules, Diagnostics UQL-D01, UQL-D07, UQL-D08, and deterministic compilation from delimiter-free Source Form to linked Compiled Form.
-2. **Level 2 — Structural, Taxonomic & Referential Integrity**: Implements Transitive Reference Flattening, Top-to-Bottom Precedence, subtype closure, Diagnostics UQL-D01 through UQL-D06, and Violations UQL-V01, UQL-V02, UQL-V03, UQL-V05.
+1. **Level 1 — Prose, Lexical Hygiene & Compilation**: Implements case-insensitive Maximal-Munch Prose Grounding, Reference resolution, Diagnostics UQL-D01, UQL-D07, UQL-D08, and deterministic all-or-none compilation from transient Source Form to persisted Compiled Form.
+2. **Level 2 — Structural, Taxonomic & Referential Integrity**: Implements Transitive Reference Flattening, Top-to-Bottom Precedence, subtype closure, Diagnostics UQL-D01 through UQL-D04 and UQL-D06, and Violations UQL-V01, UQL-V02, UQL-V03, UQL-V05.
 3. **Level 3 — Transitive Graph, Lifecycle & Consistency Verification**: Implements Statement Forms 4 (transitive paths with exact witness traces) and 6 (Lifecycle trace checking), emitting UQL-V04 and UQL-V06, plus optional bounded-scope design-time consistency checking.
 4. **Level 4 — Downstream Artifact Grounding**: Connects a Bounded Context's Concepts and Statements to external domain type models (such as [Domain Algebra](./domain-algebra.md)) and delegates technology-specific code checks to dedicated static analyzers.
 
@@ -259,9 +257,8 @@ Any conformant implementation produces the following exact outcomes on these too
 
 ## Open Specification Questions
 
-1. **Definition Acyclicity Policy**: Is UQL-D05 (CircularDefinition) a hard error or a configurable warning for mutually clarifying domain concepts?
-2. **Scoped Visibility Modifiers**: Pulling one Bounded Context transitively pulls all its References; is an explicit private/non-exported Reference modifier ever required to prevent leaking internal helper vocabularies?
-3. **N-ary Relations and Arithmetic Comparisons**: Do future revisions require relations beyond binary edges (such as ternary associations) or numeric comparisons on entity attributes while preserving PTIME decidability?
+1. **Scoped Visibility Modifiers**: Pulling one Bounded Context transitively pulls all its References; is an explicit private/non-exported Reference modifier ever required to prevent leaking internal helper vocabularies?
+2. **N-ary Relations and Arithmetic Comparisons**: Do future revisions require relations beyond binary edges (such as ternary associations) or numeric comparisons on entity attributes while preserving PTIME decidability?
 
 ---
 
