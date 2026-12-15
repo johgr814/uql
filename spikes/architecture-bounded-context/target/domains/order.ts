@@ -10,7 +10,10 @@ import type { Specification, UnbuiltVehicle, Vehicle } from "./vehicle.ts";
 import type { Product } from "./product.ts";
 import type { Price } from "./price.ts";
 
+/** Open Enumeration of Transaction Domain Objects (e.g., Wholesale, DirectAgency). */
 export interface Transaction {}
+export interface Wholesale extends Transaction {}
+export interface DirectAgency extends Transaction {}
 
 export interface DealerMarkup {}
 export interface NoDealerMarkup {}

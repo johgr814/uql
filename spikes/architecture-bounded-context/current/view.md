@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: 3169a2cbdb9c21df4f37c52aaa55aba7c7f57ad43e7b2c36c57efd314c588246
+sha256: 1af68092822181cdc550051ceb243b13756b63471cbe3a756508040b38463434
 references:
   - Target System: ../target/system.md
   - Policy REST Contract: https://schema-portal.international.com/raw/domains/policy/api/v1/Policy.yaml
@@ -29,7 +29,7 @@ This document serves as the Single Source of Truth for [Existing] systems and sc
 - [Policy Service] is [Existing] and pins [Policy REST Contract] (`v1.0.2`) and [Policy State Contract] (`v1.1.2`) on `public.contract.policies.state.v1` for `Policy`.
 - [Product Service] is [Existing] and pins [Product REST Contract] and [Product State Contract] (`v1.0.2`) on `public.sales.products.state.v1` for `Product`.
 - [Pricing Service] is [Existing] and pins [Price State Contract] (`v1.0.2`) on `public.sales.prices.state.v1` for `Price` binding `Product`.
-- [Order Service] is [Existing] and pins [Order REST Contract] (`v1.0.4`) and [Order Event Contract] (`v2.1.2`) on `public.sales.orders.event.v2` for `Order`, `OrderItem`, `Transaction`, and `Markup`.
+- [Order Service] is [Existing] and pins [Order REST Contract] (`v1.0.4`) and [Order Event Contract] (`v2.1.2`) on `public.sales.orders.event.v2` for `OrderService.create(Order)`, `Order`, `OrderItem`, `Transaction`, and `Markup`.
 - [Contract Service] is [Existing] and pins [Contract REST Contract] (`v1.1.3`) and [Contract Event Contract] (`v1.1.2`) on `public.contract.contracts.event.v1` for `Contract` binding `Policy`, `Vehicle`, `Terms`, and `Lifecycle`.
 - [Customer State Contract], [Vehicle State Contract] (`v1.0.3`), and [Dealer State Contract] (`v1.0.2`) are [Existing] [State] [Contracts][Contract] for `Customer`, `Vehicle`, and `Dealer`.
 
