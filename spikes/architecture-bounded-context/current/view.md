@@ -1,17 +1,22 @@
 ---
 uql: 0.4.0
-sha256: eaf8b942f70bc81a7234d9139d2dde410f7fb58ced8fb56e7114cfca6ca496ed
+sha256: 967d7b1c7e43207324fce8bd3f38f74d48f0f4448f2a179828226ee8970f0f40
 references:
   - Target System: ../target/system.md
   - Policy REST Contract: https://schema-portal.international.com/raw/domains/policy/api/v1/Policy.yaml
   - Policy State Contract: https://schema-portal.international.com/raw/domains/policy/state/v1/Policy.json
+  - Policy Service Repository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Policy
   - Product REST Contract: https://schema-portal.international.com/raw/domains/sales/product/api/v1/Product.yaml
   - Product State Contract: https://schema-portal.international.com/raw/domains/sales/product/state/v1/Product.json
+  - Product Service Repository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Product
   - Price State Contract: https://schema-portal.international.com/raw/domains/sales/price/state/v1/Price.json
+  - Pricing Service Repository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Pricing
   - Order REST Contract: https://schema-portal.international.com/raw/domains/sales/order/api/v1/Order.yaml
   - Order Event Contract: https://schema-portal.international.com/raw/domains/sales/order/event/v2/Order.json
+  - Order Service Repository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Order
   - Contract REST Contract: https://schema-portal.international.com/raw/domains/contract/api/v1/Contract.yaml
   - Contract Event Contract: https://schema-portal.international.com/raw/domains/contract/event/v1/Contract.json
+  - Contract Service Repository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Contract
   - Customer State Contract: https://schema-portal.international.com/raw/domains/customer/state/v1/Customer.json
   - Vehicle State Contract: https://schema-portal.international.com/raw/domains/customer/vehicle/state/v1/Vehicle.json
   - Dealer State Contract: https://schema-portal.international.com/raw/domains/dealer/state/v1/Dealer.json
@@ -27,11 +32,11 @@ This document serves as the Single Source of Truth for [Existing] systems and sc
 ## [Existing] [Services][Service] and Pinned [Contracts][Contract]
 
 - [APIM Gateway] is [Existing] and exposes `OrderService.create(Order)` via [Order REST Contract] (`v1.0.4`).
-- [Policy Service] is [Existing] and pins [Policy REST Contract] (`v1.0.2`) and [Policy State Contract] (`v1.1.2`) on `public.contract.policies.state.v1` for `Policy`.
-- [Product Service] is [Existing] and pins [Product REST Contract] and [Product State Contract] (`v1.0.2`) on `public.sales.products.state.v1` for `Product`.
-- [Pricing Service] is [Existing] and pins [Price State Contract] (`v1.0.2`) on `public.sales.prices.state.v1` for `Price` binding `Product`.
-- [Order Service] is [Existing] and pins [Order REST Contract] (`v1.0.4`) and [Order Event Contract] (`v2.1.2`) on `public.sales.orders.event.v2` for `OrderService.create(Order)`, `Order`, `OrderItem`, `Transaction`, and `Markup`.
-- [Contract Service] is [Existing] and pins [Contract REST Contract] (`v1.1.3`) and [Contract Event Contract] (`v1.1.2`) on `public.contract.contracts.event.v1` for `Contract` binding `Policy`, `Vehicle`, `Terms`, and `Lifecycle`.
+- [Policy Service] is [Existing] in [Policy Service Repository] and pins [Policy REST Contract] (`v1.0.2`) and [Policy State Contract] (`v1.1.2`) on `public.contract.policies.state.v1` for `Policy`.
+- [Product Service] is [Existing] in [Product Service Repository] and pins [Product REST Contract] and [Product State Contract] (`v1.0.2`) on `public.sales.products.state.v1` for `Product`.
+- [Pricing Service] is [Existing] in [Pricing Service Repository] and pins [Price State Contract] (`v1.0.2`) on `public.sales.prices.state.v1` for `Price` binding `Product`.
+- [Order Service] is [Existing] in [Order Service Repository] and pins [Order REST Contract] (`v1.0.4`) and [Order Event Contract] (`v2.1.2`) on `public.sales.orders.event.v2` for `OrderService.create(Order)`, `Order`, `OrderItem`, `Transaction`, and `Markup`.
+- [Contract Service] is [Existing] in [Contract Service Repository] and pins [Contract REST Contract] (`v1.1.3`) and [Contract Event Contract] (`v1.1.2`) on `public.contract.contracts.event.v1` for `Contract` binding `Policy`, `Vehicle`, `Terms`, and `Lifecycle`.
 - [Customer State Contract], [Vehicle State Contract] (`v1.0.3`), and [Dealer State Contract] (`v1.0.2`) are [Existing] [State] [Contracts][Contract] for `Customer`, `Vehicle`, and `Dealer`.
 
 ## [Existing] [Solutions][Solution]
@@ -76,16 +81,21 @@ An [Existing] sibling system to [MIRE] that evaluates `CurrentIntervals.over(Tim
 [APIM Gateway]: ../target/system.md#apim-gateway
 [Order REST Contract]: https://schema-portal.international.com/raw/domains/sales/order/api/v1/Order.yaml
 [Policy Service]: ../target/system.md#policy-service
+[Policy Service Repository]: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Policy
 [Policy REST Contract]: https://schema-portal.international.com/raw/domains/policy/api/v1/Policy.yaml
 [Policy State Contract]: https://schema-portal.international.com/raw/domains/policy/state/v1/Policy.json
 [Product Service]: ../target/system.md#product-service
+[Product Service Repository]: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Product
 [Product REST Contract]: https://schema-portal.international.com/raw/domains/sales/product/api/v1/Product.yaml
 [Product State Contract]: https://schema-portal.international.com/raw/domains/sales/product/state/v1/Product.json
 [Pricing Service]: ../target/system.md#pricing-service
+[Pricing Service Repository]: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Pricing
 [Price State Contract]: https://schema-portal.international.com/raw/domains/sales/price/state/v1/Price.json
 [Order Service]: ../target/system.md#order-service
+[Order Service Repository]: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Order
 [Order Event Contract]: https://schema-portal.international.com/raw/domains/sales/order/event/v2/Order.json
 [Contract Service]: ../target/system.md#contract-service
+[Contract Service Repository]: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Contract
 [Contract REST Contract]: https://schema-portal.international.com/raw/domains/contract/api/v1/Contract.yaml
 [Contract Event Contract]: https://schema-portal.international.com/raw/domains/contract/event/v1/Contract.json
 [Customer State Contract]: https://schema-portal.international.com/raw/domains/customer/state/v1/Customer.json

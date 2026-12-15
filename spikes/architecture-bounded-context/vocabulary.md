@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: 7aa253d8b3e6990bb93e088c040c05c55ee3f5a7b6274904b209cf6a93597b14
+sha256: dfc0e7a83cb687752abb8c0e754fdcacc00b4c0e8cee0d77cdeb6b851f1a9744
 ---
 
 # Architecture Vocabulary
@@ -98,6 +98,12 @@ A category in an [Enterprise Architecture] that classifies [Tiers][Tier] by life
 Forms: Realization, Realizations
 
 A link pinning a [Target Architecture] element to an [Existing] [Contract] schema URI so that element moves from future direction into the [Current View].
+
+### Repository
+
+Forms: Repository, Repositories
+
+A codebase store that holds the implementation of an owned [Service].
 
 ### Representation Binding
 
