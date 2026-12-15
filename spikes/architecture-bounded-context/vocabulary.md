@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: 97b9fa2697ed8e573c9528861c150d08077e914b49a76217b3da919081dac9c7
+sha256: 7aa253d8b3e6990bb93e088c040c05c55ee3f5a7b6274904b209cf6a93597b14
 ---
 
 # Architecture Vocabulary
@@ -69,7 +69,7 @@ An [Architecture] that defines [Horizons][Horizon], [Tiers][Tier], [Component] c
 
 Forms: Entity, Entities
 
-A [Domain Object] with identity across [Bounded Contexts][Bounded Context] whose properties stay outside the [Architecture] level until a separate model binds them.
+An immutable [Domain Object] (unless otherwise stated) with identity across [Bounded Contexts][Bounded Context] whose properties stay outside the [Architecture] level until a separate model binds them.
 
 ### Event
 

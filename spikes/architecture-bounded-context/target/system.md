@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: b61e6968789123b95303e56793981e023454bf1290a1a959d38a463f7114abb7
+sha256: c7da7e3b79252f7046e6f9ca51060c84d4078000f818c11a9c94cab9ae34adb9
 references:
   - Enterprise: ./enterprise.md
   - Policy Logic: ./domains/policy.ts
@@ -10,6 +10,7 @@ references:
   - Order Service Operations: ./services/order-service.ts
   - Product Logic: ./domains/product.ts
   - Price Logic: ./domains/price.ts
+  - Price Service Operations: ./services/price-service.ts
   - Customer Logic: ./domains/customer.ts
   - Vehicle Logic: ./domains/vehicle.ts
   - Dealer Logic: ./domains/dealer.ts
@@ -24,7 +25,7 @@ This document serves as the Single Source of Truth for the target [System Archit
 
 - [Policy Service] realizes [Domain Tier], owns [Policy Logic], and implements [Policy Service Operations].
 - [Product Service] realizes [Domain Tier] and owns [Product Logic].
-- [Pricing Service] realizes [Domain Tier] and owns [Price Logic].
+- [Pricing Service] realizes [Domain Tier], owns [Price Logic], and implements [Price Service Operations].
 - [Order Service] realizes [Domain Tier], owns [Order Logic], and implements [Order Service Operations].
 - [Contract Service] realizes [Domain Tier] and owns [Contract Logic].
 
@@ -109,7 +110,7 @@ A [Channel] in [Data Mesh Tier] that retains and distributes [Price Logic] snaps
 
 ### Pricing Service
 
-A [Service] in [Domain Tier] that owns [Price Logic], consumes [Product State Channel], and publishes to [Price State Channel].
+A [Service] in [Domain Tier] that owns [Price Logic], implements [Price Service Operations], consumes [Product State Channel], and publishes to [Price State Channel].
 
 ### Product Service
 
@@ -141,6 +142,7 @@ A [Channel] in [Data Mesh Tier] that retains and distributes [Vehicle Logic] sna
 [Product Logic]: ./domains/product.ts
 [Pricing Service]: #pricing-service
 [Price Logic]: ./domains/price.ts
+[Price Service Operations]: ./services/price-service.ts
 [Order Service]: #order-service
 [Order Logic]: ./domains/order.ts
 [Order Service Operations]: ./services/order-service.ts
