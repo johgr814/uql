@@ -6,9 +6,11 @@ import type { Eligibility, FeatureCodeExpression } from "./eligibility.ts";
 
 export interface Coverage {}
 
+/** Open Enumeration of Term Domain Objects (already pinned in Contract schemas; Subscription is Target). */
 export interface Term {}
+export interface Subscription extends Term {}
 
-/** Named, intrinsically non-empty distinct container of Term Domain Objects (already pinned in Contract schemas). */
+/** Named, intrinsically non-empty distinct container of Term Domain Objects. */
 export interface Terms extends Set<Term> {}
 
 export interface Policy {
