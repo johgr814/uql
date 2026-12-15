@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: 561a3472d5c7c875f05a38e271c1dc28d1e3a8a2dfaa80c8e5431e4d5c8d371d
+sha256: 81fd42da5fb7fd73328936164b6762a2c0bf8676abf8283d59eef3a9e1f12218
 references:
   - Enterprise: ./enterprise.md
   - Policy Logic: ./domains/policy.ts
@@ -8,6 +8,7 @@ references:
   - Contract Logic: ./domains/contract.ts
   - Order Logic: ./domains/order.ts
   - Order Service Operations: ./services/order-service.ts
+  - APIM Gateway API: ./services/apim-gateway.ts
   - TODB Boundary: ./services/todb.ts
   - Product Logic: ./domains/product.ts
   - Price Logic: ./domains/price.ts
@@ -24,6 +25,7 @@ This document serves as the Single Source of Truth for the target [System Archit
 
 ## [Services][Service]
 
+- [APIM Gateway] exposes published [Domain Tier] [REST API] operations defined in [APIM Gateway API].
 - [Policy Service] realizes [Domain Tier], owns [Policy Logic], and implements [Policy Service Operations].
 - [Product Service] realizes [Domain Tier] and owns [Product Logic].
 - [Pricing Service] realizes [Domain Tier], owns [Price Logic], and implements [Price Service Operations].
@@ -54,12 +56,16 @@ This document serves as the Single Source of Truth for the target [System Archit
 - [Policy Service] publishes to [Policy State Channel].
 - [Product Service] consumes [Policy State Channel] and [Maintenance Item State Channel] and publishes to [Product State Channel], aligning those dependencies with [Product Logic] (`PolicyProduct`, `MaintenanceItemProduct`, `RemoteServiceProduct`, `BundleProduct`).
 - [Pricing Service] consumes [Product State Channel] and publishes to [Price State Channel].
-- [Self-Service Portal] consumes [Product State Channel] and [Price State Channel] and invokes [Order Service] through a [REST API].
-- [Order Service] consumes [Customer State Channel], [Dealer State Channel], [Vehicle State Channel], [Product State Channel], and [Price State Channel], polls [TODB] through [TODB Boundary] for the `Specification` of every `UnbuiltVehicle`, runs [Order Service Operations] invoking `product.featureCodeExpression().apply(specification)`, and publishes [Order Logic] transitions and eligibility events to [Order Event Channel], aligning those dependencies with [Order Logic] binding `Customer`, `Dealer`, `Vehicle`, `Product`, and `Price`.
+- [Self-Service Portal] consumes [Product State Channel] and [Price State Channel] and invokes [Order Service] through [APIM Gateway] over a [REST API].
+- [Order Service] consumes [Customer State Channel], [Dealer State Channel], [Vehicle State Channel], [Product State Channel], and [Price State Channel], exposes `OrderService.create(Order)` through [APIM Gateway], runs internal `ScheduledJob` `OrderMonitoring` polling [TODB] through [TODB Boundary] for the `Specification` of every `UnbuiltVehicle` and invoking `product.featureCodeExpression().apply(specification)`, and publishes [Order Logic] transitions and eligibility events to [Order Event Channel], aligning those dependencies with [Order Logic] binding `Customer`, `Dealer`, `Vehicle`, `Product`, and `Price`.
 - [Contract Service] consumes [Policy State Channel], [Customer State Channel], [Vehicle State Channel], and [Order Event Channel], and publishes to [Contract Event Channel], aligning those dependencies with [Contract Logic] binding `Policy`, `Customer`, and `Vehicle`.
 - [Contract Management] invokes [Contract Service] through a [REST API] and consumes [Policy State Channel] and [Contract Event Channel].
 
 ## Glossary
+
+### APIM Gateway
+
+A gateway [Service] that publishes selected [Domain Tier] [REST API] interfaces (defined in [APIM Gateway API]) to [Solutions][Solution] and [Clients][Client].
 
 ### Contract Event Channel
 
@@ -139,8 +145,11 @@ A [Channel] in [Data Mesh Tier] that retains and distributes [Vehicle Logic] sna
 [Service]: ../vocabulary.md#service
 [Domain Logic]: ../vocabulary.md#domain-logic
 [Transitional System]: ../vocabulary.md#transitional-system
-[Policy Service]: #policy-service
+[APIM Gateway]: #apim-gateway
 [Domain Tier]: ./enterprise.md#domain-tier
+[REST API]: ./enterprise.md#rest-api
+[APIM Gateway API]: ./services/apim-gateway.ts
+[Policy Service]: #policy-service
 [Policy Logic]: ./domains/policy.ts
 [Policy Service Operations]: ./services/policy-service.ts
 [Product Service]: #product-service
@@ -179,5 +188,4 @@ A [Channel] in [Data Mesh Tier] that retains and distributes [Vehicle Logic] sna
 [Event]: ../vocabulary.md#event
 [Contract Event Channel]: #contract-event-channel
 [Flow]: ../vocabulary.md#flow
-[REST API]: ./enterprise.md#rest-api
 [Client]: ../vocabulary.md#client

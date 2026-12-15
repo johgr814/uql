@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: 1af68092822181cdc550051ceb243b13756b63471cbe3a756508040b38463434
+sha256: eaf8b942f70bc81a7234d9139d2dde410f7fb58ced8fb56e7114cfca6ca496ed
 references:
   - Target System: ../target/system.md
   - Policy REST Contract: https://schema-portal.international.com/raw/domains/policy/api/v1/Policy.yaml
@@ -26,6 +26,7 @@ This document serves as the Single Source of Truth for [Existing] systems and sc
 
 ## [Existing] [Services][Service] and Pinned [Contracts][Contract]
 
+- [APIM Gateway] is [Existing] and exposes `OrderService.create(Order)` via [Order REST Contract] (`v1.0.4`).
 - [Policy Service] is [Existing] and pins [Policy REST Contract] (`v1.0.2`) and [Policy State Contract] (`v1.1.2`) on `public.contract.policies.state.v1` for `Policy`.
 - [Product Service] is [Existing] and pins [Product REST Contract] and [Product State Contract] (`v1.0.2`) on `public.sales.products.state.v1` for `Product`.
 - [Pricing Service] is [Existing] and pins [Price State Contract] (`v1.0.2`) on `public.sales.prices.state.v1` for `Price` binding `Product`.
@@ -72,6 +73,8 @@ An [Existing] sibling system to [MIRE] that evaluates `CurrentIntervals.over(Tim
 [Target Architecture]: ../vocabulary.md#target-architecture
 [Contract]: ../vocabulary.md#contract
 [Service]: ../vocabulary.md#service
+[APIM Gateway]: ../target/system.md#apim-gateway
+[Order REST Contract]: https://schema-portal.international.com/raw/domains/sales/order/api/v1/Order.yaml
 [Policy Service]: ../target/system.md#policy-service
 [Policy REST Contract]: https://schema-portal.international.com/raw/domains/policy/api/v1/Policy.yaml
 [Policy State Contract]: https://schema-portal.international.com/raw/domains/policy/state/v1/Policy.json
@@ -81,7 +84,6 @@ An [Existing] sibling system to [MIRE] that evaluates `CurrentIntervals.over(Tim
 [Pricing Service]: ../target/system.md#pricing-service
 [Price State Contract]: https://schema-portal.international.com/raw/domains/sales/price/state/v1/Price.json
 [Order Service]: ../target/system.md#order-service
-[Order REST Contract]: https://schema-portal.international.com/raw/domains/sales/order/api/v1/Order.yaml
 [Order Event Contract]: https://schema-portal.international.com/raw/domains/sales/order/event/v2/Order.json
 [Contract Service]: ../target/system.md#contract-service
 [Contract REST Contract]: https://schema-portal.international.com/raw/domains/contract/api/v1/Contract.yaml
