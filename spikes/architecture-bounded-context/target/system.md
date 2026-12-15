@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: c7da7e3b79252f7046e6f9ca51060c84d4078000f818c11a9c94cab9ae34adb9
+sha256: 561a3472d5c7c875f05a38e271c1dc28d1e3a8a2dfaa80c8e5431e4d5c8d371d
 references:
   - Enterprise: ./enterprise.md
   - Policy Logic: ./domains/policy.ts
@@ -8,6 +8,7 @@ references:
   - Contract Logic: ./domains/contract.ts
   - Order Logic: ./domains/order.ts
   - Order Service Operations: ./services/order-service.ts
+  - TODB Boundary: ./services/todb.ts
   - Product Logic: ./domains/product.ts
   - Price Logic: ./domains/price.ts
   - Price Service Operations: ./services/price-service.ts
@@ -54,7 +55,7 @@ This document serves as the Single Source of Truth for the target [System Archit
 - [Product Service] consumes [Policy State Channel] and [Maintenance Item State Channel] and publishes to [Product State Channel], aligning those dependencies with [Product Logic] (`PolicyProduct`, `MaintenanceItemProduct`, `RemoteServiceProduct`, `BundleProduct`).
 - [Pricing Service] consumes [Product State Channel] and publishes to [Price State Channel].
 - [Self-Service Portal] consumes [Product State Channel] and [Price State Channel] and invokes [Order Service] through a [REST API].
-- [Order Service] consumes [Customer State Channel], [Dealer State Channel], [Vehicle State Channel], [Product State Channel], and [Price State Channel], monitors `UnbuiltVehicle` `Specification` changes through [Order Service Operations], and publishes [Order Logic] transitions and eligibility events to [Order Event Channel], aligning those dependencies with [Order Logic] binding `Customer`, `Dealer`, `Vehicle`, `Product`, and `Price`.
+- [Order Service] consumes [Customer State Channel], [Dealer State Channel], [Vehicle State Channel], [Product State Channel], and [Price State Channel], polls [TODB] through [TODB Boundary] for the `Specification` of every `UnbuiltVehicle`, runs [Order Service Operations] invoking `product.featureCodeExpression().apply(specification)`, and publishes [Order Logic] transitions and eligibility events to [Order Event Channel], aligning those dependencies with [Order Logic] binding `Customer`, `Dealer`, `Vehicle`, `Product`, and `Price`.
 - [Contract Service] consumes [Policy State Channel], [Customer State Channel], [Vehicle State Channel], and [Order Event Channel], and publishes to [Contract Event Channel], aligning those dependencies with [Contract Logic] binding `Policy`, `Customer`, and `Vehicle`.
 - [Contract Management] invokes [Contract Service] through a [REST API] and consumes [Policy State Channel] and [Contract Event Channel].
 
@@ -90,7 +91,7 @@ A [Channel] in [Data Mesh Tier] that distributes [Order Logic] transitions as [E
 
 ### Order Service
 
-A [Service] in [Domain Tier] that owns [Order Logic], implements [Order Service Operations], exposes a [REST API], monitors `UnbuiltVehicle` state, and publishes to [Order Event Channel].
+A [Service] in [Domain Tier] that owns [Order Logic], implements [Order Service Operations], exposes a [REST API], polls [TODB] for `UnbuiltVehicle` `Specification`, and publishes to [Order Event Channel].
 
 ### Policy Configuration Tool
 
@@ -124,6 +125,10 @@ A [Channel] in [Data Mesh Tier] that retains and distributes [Product Logic] sna
 
 A [Solution] in [Solution Tier] through which a [Client] places orders via [Order Service].
 
+### TODB
+
+Truck Order Database — an external [Third-Party Service] encapsulated behind [Order Service] and polled through [TODB Boundary] for `UnbuiltVehicle` `Specification`.
+
 ### Vehicle State Channel
 
 A [Channel] in [Data Mesh Tier] that retains and distributes [Vehicle Logic] snapshots as [State].
@@ -146,6 +151,9 @@ A [Channel] in [Data Mesh Tier] that retains and distributes [Vehicle Logic] sna
 [Order Service]: #order-service
 [Order Logic]: ./domains/order.ts
 [Order Service Operations]: ./services/order-service.ts
+[TODB]: #todb
+[TODB Boundary]: ./services/todb.ts
+[Third-Party Service]: ./enterprise.md#third-party-service
 [Contract Service]: #contract-service
 [Contract Logic]: ./domains/contract.ts
 [Solution]: ../vocabulary.md#solution

@@ -15,6 +15,9 @@ export type Asset = Specification;
 /** A Vehicle not yet identified by VIN; transforms into BuiltVehicle upon build. */
 export interface UnbuiltVehicle extends Specification {}
 
+/** Named, intrinsically non-empty container of UnbuiltVehicle Domain Objects. */
+export interface UnbuiltVehicles extends Collection<UnbuiltVehicle> {}
+
 /** A Vehicle identified by VIN. */
 export interface BuiltVehicle extends Specification {}
 

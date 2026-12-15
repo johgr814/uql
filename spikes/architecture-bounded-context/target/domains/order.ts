@@ -6,7 +6,7 @@
 import type { Collection } from "./logic.ts";
 import type { Customer } from "./customer.ts";
 import type { Dealer } from "./dealer.ts";
-import type { UnbuiltVehicle, Vehicle } from "./vehicle.ts";
+import type { Specification, UnbuiltVehicle, Vehicle } from "./vehicle.ts";
 import type { Product } from "./product.ts";
 import type { Price } from "./price.ts";
 
@@ -46,7 +46,7 @@ export interface OrderItem {
   product(): Product;
   price(): Price;
   markup(): Markup;
-  evaluate(vehicle: UnbuiltVehicle): OrderItemEligibility;
+  evaluate(specification: Specification): OrderItemEligibility;
 }
 
 /** Named, intrinsically non-empty container of OrderItem Domain Objects. */
@@ -58,3 +58,6 @@ export interface Order {
   items(): OrderItems;
   transaction(): Transaction;
 }
+
+/** Named, intrinsically non-empty container of Order Domain Objects. */
+export interface Orders extends Collection<Order> {}
