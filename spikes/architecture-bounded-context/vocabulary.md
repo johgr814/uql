@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: 9650da6cb3be47ae82b1deaec82749cbb045ee8ecab550a271bfca10e43ec145
+sha256: 97b9fa2697ed8e573c9528861c150d08077e914b49a76217b3da919081dac9c7
 ---
 
 # Architecture Vocabulary
@@ -47,7 +47,7 @@ A boundary specification in a schema repository that governs a [Flow] between [S
 
 ### Current View
 
-A snapshot of [Services][Service], [Solutions][Solution], [Contracts][Contract], and [Transitional Systems][Transitional System] in operation, linked to a [Target Architecture] through [Realizations][Realization].
+A record of every [Existing] [Service], [Solution], pinned [Contract], and [Transitional System], linked to a [Target Architecture] through [Realizations][Realization].
 
 ### Domain Logic
 
@@ -77,6 +77,10 @@ Forms: Event, Events
 
 A record of a transition in a [Bounded Context] that a [Channel] distributes.
 
+### Existing
+
+A status stating that a [Service], a [Solution], a [Contract], or a [Transitional System] operates in the [Current View] rather than remaining future direction in a [Target Architecture].
+
 ### Flow
 
 Forms: Flow, Flows
@@ -93,7 +97,7 @@ A category in an [Enterprise Architecture] that classifies [Tiers][Tier] by life
 
 Forms: Realization, Realizations
 
-A link stating that a [Current View] artifact or a [System Architecture] element implements a [Target Architecture] element.
+A link pinning a [Target Architecture] element to an [Existing] [Contract] schema URI so that element moves from future direction into the [Current View].
 
 ### Representation Binding
 
@@ -165,4 +169,5 @@ A system or bridge in a [Current View] that has no counterpart in a [Target Arch
 [Entity]: #entity
 [Horizon]: #horizon
 [Current View]: #current-view
+[Existing]: #existing
 [Client]: #client

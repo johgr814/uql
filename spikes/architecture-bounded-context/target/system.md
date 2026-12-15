@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: 400bc3c9228e8b29e23518c0779ea5a4aaae635b9a6bc4c3182b54a2ed302bf4
+sha256: b61e6968789123b95303e56793981e023454bf1290a1a959d38a463f7114abb7
 references:
   - Enterprise: ./enterprise.md
   - Policy Logic: ./domains/policy.ts
@@ -13,6 +13,7 @@ references:
   - Customer Logic: ./domains/customer.ts
   - Vehicle Logic: ./domains/vehicle.ts
   - Dealer Logic: ./domains/dealer.ts
+  - Maintenance Logic: ./domains/maintenance.ts
 ---
 
 # [Target Architecture]: [System Architecture]
@@ -36,6 +37,7 @@ This document serves as the Single Source of Truth for the target [System Archit
 ## [Channels][Channel]
 
 - [Policy State Channel] realizes [Data Mesh Tier] and carries [State] for [Policy Logic].
+- [Maintenance Item State Channel] realizes [Data Mesh Tier] and carries [State] for `MaintenanceItem` types in [Maintenance Logic].
 - [Product State Channel] realizes [Data Mesh Tier] and carries [State] for [Product Logic].
 - [Price State Channel] realizes [Data Mesh Tier] and carries [State] for [Price Logic].
 - [Customer State Channel] realizes [Data Mesh Tier] and carries [State] for [Customer Logic].
@@ -48,7 +50,7 @@ This document serves as the Single Source of Truth for the target [System Archit
 
 - [Policy Configuration Tool] invokes [Policy Service] through [Policy Service Operations] over a [REST API].
 - [Policy Service] publishes to [Policy State Channel].
-- [Product Service] publishes to [Product State Channel].
+- [Product Service] consumes [Policy State Channel] and [Maintenance Item State Channel] and publishes to [Product State Channel], aligning those dependencies with [Product Logic] (`PolicyProduct`, `MaintenanceItemProduct`, `RemoteServiceProduct`, `BundleProduct`).
 - [Pricing Service] consumes [Product State Channel] and publishes to [Price State Channel].
 - [Self-Service Portal] consumes [Product State Channel] and [Price State Channel] and invokes [Order Service] through a [REST API].
 - [Order Service] consumes [Customer State Channel], [Dealer State Channel], [Vehicle State Channel], [Product State Channel], and [Price State Channel], monitors `UnbuiltVehicle` `Specification` changes through [Order Service Operations], and publishes [Order Logic] transitions and eligibility events to [Order Event Channel], aligning those dependencies with [Order Logic] binding `Customer`, `Dealer`, `Vehicle`, `Product`, and `Price`.
@@ -76,6 +78,10 @@ A [Channel] in [Data Mesh Tier] that retains and distributes [Customer Logic] sn
 ### Dealer State Channel
 
 A [Channel] in [Data Mesh Tier] that retains and distributes [Dealer Logic] snapshots as [State].
+
+### Maintenance Item State Channel
+
+A [Channel] in [Data Mesh Tier] that retains and distributes `MaintenanceItem` types from [Maintenance Logic] as [State].
 
 ### Order Event Channel
 
@@ -107,7 +113,7 @@ A [Service] in [Domain Tier] that owns [Price Logic], consumes [Product State Ch
 
 ### Product Service
 
-A [Service] in [Domain Tier] that owns [Product Logic] and publishes to [Product State Channel].
+A [Service] in [Domain Tier] that owns [Product Logic], consumes [Policy State Channel] and [Maintenance Item State Channel], and publishes to [Product State Channel].
 
 ### Product State Channel
 
@@ -149,6 +155,8 @@ A [Channel] in [Data Mesh Tier] that retains and distributes [Vehicle Logic] sna
 [Policy State Channel]: #policy-state-channel
 [Data Mesh Tier]: ./enterprise.md#data-mesh-tier
 [State]: ../vocabulary.md#state
+[Maintenance Item State Channel]: #maintenance-item-state-channel
+[Maintenance Logic]: ./domains/maintenance.ts
 [Product State Channel]: #product-state-channel
 [Price State Channel]: #price-state-channel
 [Customer State Channel]: #customer-state-channel
