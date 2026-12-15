@@ -1,6 +1,6 @@
 ---
 uql: 0.4.0
-sha256: 8a18cb16065ceed30e90fe5c409cfb6f5cf72576b05b35ffd366c9372a3d6249
+sha256: 3ec5a86f586233310094f1b17d6d3bb5a236937a759ddb4544b00ec487838980
 references:
   - Target System: ../target/system.md
   - Policy REST Contract: https://schema-portal.international.com/raw/domains/policy/api/v1/Policy.yaml
@@ -27,7 +27,7 @@ This document serves as the Single Source of Truth for [Current View] facts and 
 - [Policy Service] exposes [Policy REST Contract] (`v1.0.2`) and publishes [Policy State Contract] (`v1.1.2`) on `public.contract.policies.state.v1`. Those [Contracts][Contract] establish `Policy` identity without yet realizing `Eligibility`, `Coverage`, or `PolicyService.create(Coverage)`.
 - [Product Service] exposes [Product REST Contract] and publishes [Product State Contract] (`v1.0.2`) on `public.sales.products.state.v1`, realizing [Product Logic].
 - [Pricing Service] publishes [Price State Contract] (`v1.0.2`) on `public.sales.prices.state.v1`, realizing [Price Logic].
-- [Order Service] exposes [Order REST Contract] (`v1.0.4`) and publishes [Order Event Contract] (`v2.1.2`) on `public.sales.orders.event.v2`, partially realizing [Order Logic] (emitting `orderCreated` without yet realizing `UnbuiltVehicle` monitoring via `Eligibility.evaluate(Specification)` or `ProductNoLongerEligible` and `PriceNoLongerEligible` events).
+- [Order Service] exposes [Order REST Contract] (`v1.0.4`) and publishes [Order Event Contract] (`v2.1.2`) on `public.sales.orders.event.v2`, partially realizing [Order Logic] (emitting `orderCreated` without yet realizing `UnbuiltVehicle` monitoring via `Policy.refine(Eligibility)` and `FeatureCodeExpression.apply(Specification)` or `ProductNoLongerEligible` and `PriceNoLongerEligible` events).
 - [Contract Service] exposes [Contract REST Contract] (`v1.1.3`) and publishes [Contract Event Contract] (`v1.1.2`) on `public.contract.contracts.event.v1`, partially realizing [Contract Logic] (binding `Policy`, `Vehicle`, and `Lifecycle` while `Customer` is not yet bound directly on `Contract`).
 - [Customer State Contract], [Vehicle State Contract] (`v1.0.3`), and [Dealer State Contract] (`v1.0.2`) distribute `Customer`, `Vehicle`, and `Dealer` [State].
 
