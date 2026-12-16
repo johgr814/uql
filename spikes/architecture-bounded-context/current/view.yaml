@@ -1,0 +1,194 @@
+# yaml-language-server: $schema=../schemas/current-view.schema.json
+# SSOT: Current View — Existing owned services, external services, gateways, and transitional systems.
+# Any Target Architecture element absent here remains future direction until pinned to a published schema.
+
+targetSystem: ../target/system.md
+
+gateways:
+  - id: apim-gateway
+    name: APIM Gateway
+    exposes:
+      - service: order-service
+        operation: OrderService.create(Order)
+        contractUri: https://schema-portal.international.com/raw/domains/sales/order/api/v1/Order.yaml
+        version: 1.0.4
+      - service: payment-service
+        contractUri: https://schema-portal.international.com/raw/domains/payment/api/v1/Payment.yaml
+        version: 1.1.1
+
+ownedServices:
+  - id: policy-service
+    name: Policy Service
+    codeRepository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Policy
+    contracts:
+      - category: api
+        uri: https://schema-portal.international.com/raw/domains/policy/api/v1/Policy.yaml
+        version: 1.0.2
+      - category: state
+        uri: https://schema-portal.international.com/raw/domains/policy/state/v1/Policy.json
+        version: 1.1.2
+        topic: public.contract.policies.state.v1
+    pins:
+      - Policy
+
+  - id: product-service
+    name: Product Service
+    codeRepository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Product
+    contracts:
+      - category: api
+        uri: https://schema-portal.international.com/raw/domains/sales/product/api/v1/Product.yaml
+      - category: state
+        uri: https://schema-portal.international.com/raw/domains/sales/product/state/v1/Product.json
+        version: 1.0.2
+        topic: public.sales.products.state.v1
+    pins:
+      - Product
+
+  - id: pricing-service
+    name: Pricing Service
+    codeRepository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Pricing
+    contracts:
+      - category: state
+        uri: https://schema-portal.international.com/raw/domains/sales/price/state/v1/Price.json
+        version: 1.0.2
+        topic: public.sales.prices.state.v1
+    pins:
+      - Price
+      - Price.product
+
+  - id: order-service
+    name: Order Service
+    codeRepository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Order
+    contracts:
+      - category: api
+        uri: https://schema-portal.international.com/raw/domains/sales/order/api/v1/Order.yaml
+        version: 1.0.4
+      - category: event
+        uri: https://schema-portal.international.com/raw/domains/sales/order/event/v2/Order.json
+        version: 2.1.2
+        topic: public.sales.orders.event.v2
+    pins:
+      - OrderService.create
+      - Order
+      - OrderItem
+      - Transaction
+      - Markup
+
+  - id: contract-service
+    name: Contract Service
+    codeRepository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Contract
+    contracts:
+      - category: api
+        uri: https://schema-portal.international.com/raw/domains/contract/api/v1/Contract.yaml
+        version: 1.1.3
+      - category: event
+        uri: https://schema-portal.international.com/raw/domains/contract/event/v1/Contract.json
+        version: 1.1.2
+        topic: public.contract.contracts.event.v1
+    pins:
+      - Contract
+      - Contract.policy
+      - Contract.vehicle
+      - Terms
+      - Lifecycle
+
+  - id: payment-service
+    name: Payment Service
+    codeRepository: https://dev.azure.com/NavistarCollection/NavistarProduction/_git/DS-DD-DataIntegration-Payment
+    contracts:
+      - category: api
+        uri: https://schema-portal.international.com/raw/domains/payment/api/v1/Payment.yaml
+        version: 1.1.1
+      - category: event
+        uri: https://schema-portal.international.com/raw/domains/payment/agreement/event/v1/PaymentAgreement.json
+        version: 1.1.2
+        topic: public.payment.agreements.event.v1
+      - category: event
+        uri: https://schema-portal.international.com/raw/domains/payment/invoice/event/v1/PaymentInvoice.json
+        version: 1.1.2
+
+externalServices:
+  - id: mire
+    name: MIRE
+    domainLogic: ../target/domains/maintenance.ts
+    owns:
+      - MaintenanceItem
+      - Interval
+    evaluates:
+      - Intervals.filter(Specification, OperationalProfile, MaintenanceHistory)
+    consumes:
+      - https://schema-portal.international.com/raw/domains/policy/state/v1/Policy.json
+    contracts:
+      - category: state
+        uri: https://schema-portal.international.com/raw/domains/maintenance/opportunity/state/v1/MaintenanceOpportunity.json
+        version: 1.0.2
+        topic: public.maintenance.opportunities.state.v1
+
+  - id: plan-optimizer
+    name: Plan Optimizer
+    siblingOf: mire
+    domainLogic: ../target/domains/maintenance.ts
+    evaluates:
+      - CurrentIntervals.over(TimeSpan)
+
+  - id: todb
+    name: TODB (Truck Order Database)
+    domainLogic: ../target/services/todb.ts
+
+  - id: customer-service
+    name: Customer Service
+    contracts:
+      - category: state
+        uri: https://schema-portal.international.com/raw/domains/customer/state/v1/Customer.json
+    pins:
+      - Customer
+
+  - id: vehicle-service
+    name: Vehicle Service
+    contracts:
+      - category: state
+        uri: https://schema-portal.international.com/raw/domains/customer/vehicle/state/v1/Vehicle.json
+        version: 1.0.3
+    pins:
+      - Vehicle
+
+  - id: dealer-service
+    name: Dealer Service
+    contracts:
+      - category: state
+        uri: https://schema-portal.international.com/raw/domains/dealer/state/v1/Dealer.json
+        version: 1.0.2
+        topic: public.dealer.dealers.state.v1
+    pins:
+      - Dealer
+
+transitionalSystems:
+  - id: legacy-identity-bridge
+    name: Legacy Identity Bridge
+    kind: identity-bridge
+    carriedBy:
+      - https://schema-portal.international.com/raw/domains/policy/api/v1/Policy.yaml
+      - https://schema-portal.international.com/raw/domains/policy/state/v1/Policy.json
+      - https://schema-portal.international.com/raw/domains/sales/product/state/v1/Product.json
+    retirementCondition: Legacy Datastore retirement
+
+  - id: legacy-datastore
+    name: Legacy Datastore
+    kind: datastore
+    source: DB2
+    retirementCondition: Full migration of legacy warranty and policy records
+
+  - id: capture-adapter
+    name: Capture Adapter
+    kind: adapter
+    source: legacy-datastore
+    contract:
+      category: event
+      uri: https://schema-portal.international.com/raw/domains/warranty/inbound/event/v1/Inbound.json
+      topic: internal.warranty.inbound.event.v1
+    consumers:
+      - policy-service
+      - product-service
+      - pricing-service
+      - contract-service
+    retirementCondition: Legacy Datastore retirement
