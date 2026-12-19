@@ -26,8 +26,9 @@ This document binds the abstract specifications in [Ubiquitous Language (UQL)](.
 |  - Transient Source Form (.uql): Temporary bracket-free intermediate  |
 |    during transformation and linting (discarded after compilation)    |
 |  - Persisted SSOT (.md): Drop-in normal Markdown (README.md, ADRs)   |
-|    with frontmatter waterstamp + ordered references + CommonMark      |
-|    shortcut reference links + bottom definitions                      |
+|    with invisible HTML-comment header (waterstamp + ordered          |
+|    references) + CommonMark shortcut reference links + bottom         |
+|    definitions                                                        |
 |  - Level 1 Prose Linting: Vale (styles generated from ordered scope)  |
 +-----------------------------------------------------------------------+
                                   |
@@ -56,7 +57,7 @@ This document binds the abstract specifications in [Ubiquitous Language (UQL)](.
 
 | UQL Scope | Real-World Mapping | Concrete Home |
 |---|---|---|
-| **Document** | Single document (`README.md`, ADR, RFC) | In-document `## Glossary` using `### Term` subheadings (lowercase `#slug` anchors — never Markdown tables or unsupported colon definition lists; optional `Forms: ...` line when alternate or inflected surface forms exist, defaulting to the heading label; default for standalone docs and for single-doc terms even when a wider Vocabulary is referenced) |
+| **Document** | Single document (`README.md`, ADR, RFC) | In-document `## Glossary` using `### Term` subheadings (lowercase `#slug` anchors — never Markdown tables or unsupported colon definition lists; optional `Forms: ...` line when alternate or inflected surface forms exist, defaulting to the heading label). **Omit `## Glossary` completely** when an out-of-doc glossary (`Corpus`, `Domain`, or `Enterprise`) already defines every Concept in the document; include `## Glossary` only for standalone docs without an external glossary or for single-doc terms missing from referenced Vocabularies |
 | **Corpus** | Repository / document collection | Repo-level glossary — `docs/glossary.md` (`### Term` subheadings with optional `Forms: ...` so `./docs/glossary.md#term` resolves to the lowercase anchor in any CommonMark renderer) or W3C SKOS-aligned YAML/JSON (`docs/glossary.yaml`, linking via lowercase `./docs/glossary.yaml#term`); promoted when more than one document reuses a term |
 | **Domain** | Project / Bounded Context spanning repos | Shared project/domain W3C SKOS (JSON-LD 1.1) vocabulary URI or repository |
 | **Enterprise** | Organization-wide vocabulary | Published enterprise governance URI (external ISO/W3C/IETF standards are referenced directly by URI) |
@@ -99,12 +100,12 @@ Every Ledger entry balances its Debit and Credit, as established in Summa de Ari
 
 Compilation is **all-or-none**: only when all applicable UQL checks pass with zero errors is the compiled `.md` written back as the persisted SSOT and the temporary `.uql` artifact discarded. The compiled `.md` carries:
 
-- **Frontmatter Header as Waterstamp & Scope**: The YAML frontmatter header itself (`uql`, `sha256`, and the preserved ordered `references:` — no partial conformance levels and no volatile timestamps) attests that the document passed all UQL checks untouched and preserves scope for future edits.
-  - **Exact `sha256` Byte Canonicalization**: Compute SHA-256 (`shasum -a 256`) over the **UTF-8, LF-normalized (`\n`) bytes of the final compiled `.md` file with only the `uql:` and `sha256:` frontmatter lines removed** (retaining `---` delimiters when `references:` is present, or stripping the entire empty frontmatter block when no `references:` exist), ending with a single trailing `\n`.
+- **Frontmatter Header as Invisible Waterstamp & Scope**: The compiled `.md` header (`uql`, `sha256`, and the preserved ordered `references:` — no partial conformance levels and no volatile timestamps) is wrapped in an HTML comment (`<!-- ... -->`, a valid CommonMark HTML block) so it remains **invisible** in GitHub, Azure DevOps, and plain CommonMark renderers while still attesting that the document passed all UQL checks untouched and preserving scope for future edits. Values inside `references:` (URIs and `quote:` strings) must not contain `--`. (The transient `.uql` intermediate unwraps `<!-- ... -->` to standard `--- ... ---` YAML frontmatter so Vale ignores it natively.)
+  - **Exact `sha256` Byte Canonicalization**: Compute SHA-256 (`shasum -a 256`) over the **UTF-8, LF-normalized (`\n`) bytes of the final compiled `.md` file with only the `uql:` and `sha256:` header lines removed** (retaining `<!--` and `-->` delimiters when `references:` is present, or stripping the entire empty `<!--\n-->` block when no `references:` exist), ending with a single trailing `\n`.
 - **Standard CommonMark Shortcut Reference Links & Lowercase Slugs**: Case-insensitive maximal-munch matching runs across headings, body blocks, and `## Glossary` definitions while preserving original surface text and casing verbatim: it emits `[term]` / `[Term]` whenever the matched surface text matches the canonical label case-insensitively (for example, `[debit account]` and `[Debit Account]` both resolve case-insensitively to `[Debit Account]: ...#debit-account` per CommonMark Section 4.7), and emits `[surface form][CanonicalId]` strictly when the surface text differs beyond case (such as inflections `[compatibility branches][Compatibility Branch]`). Every local anchor and URI fragment uses a **lowercase `#slug`** (for example `#debit-account`, never `#DebitAccount`). Ordinary headings are not exempt and link matched Concepts normally; only a Concept's own `### Term` declaration heading inside `## Glossary` (plus its `Forms:` line) stays unlinked to avoid self-links (`UQL-D04`) and keep lowercase `#slug` anchors intact, while cross-links to *other* Concepts inside `## Glossary` definitions emit normally. Deduplicated bottom link definitions (`[CanonicalId]: <URI-or-#slug> "Optional Reference.quote"`) are ordered by **first appearance** in the compiled document (omitting the title string unless `Reference.quote` is present) — natively clickable in any CommonMark renderer without plugins:
 
 ```markdown
----
+<!--
 uql: 0.4.0
 sha256: <deterministic-sha256-of-references-and-compiled-body>
 references:
@@ -114,7 +115,7 @@ references:
   - Summa de Arithmetica:
       uri: https://example.org/pacioli-1494
       quote: "Luca Pacioli: A person should not go to sleep at night until the debits equal the credits."
----
+-->
 
 # Double-entry balance
 
